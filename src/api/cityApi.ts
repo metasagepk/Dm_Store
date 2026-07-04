@@ -1,13 +1,13 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/city";
+const API_URL = "http://84.16.235.111:2161/api/city";
 
 // 💡 Helper to get the module_id from session storage
 const getModuleId = (): string => {
-  return sessionStorage.getItem('selectedBranchId') || 'N/A';
+  return sessionStorage.getItem("selectedBranchId") || "N/A";
 };
 
-const module_id = getModuleId(); 
+const module_id = getModuleId();
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -15,7 +15,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -39,13 +39,11 @@ export const getCity = async () => {
 };
 
 // 2️⃣ Add City
-export const addCity = async (
-  city_name: string
-) => {
+export const addCity = async (city_name: string) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 2,
-      city_name
+      city_name,
     });
     return res.data;
   } catch (error) {
@@ -54,15 +52,12 @@ export const addCity = async (
 };
 
 // 3️⃣ Update City
-export const updateCity = async (
-  city_id: number,
-  city_name: string
-) => {
+export const updateCity = async (city_id: number, city_name: string) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 3,
       city_id,
-      city_name
+      city_name,
     });
     return res.data;
   } catch (error) {
@@ -75,9 +70,9 @@ export const deleteCity = async (city_id: number) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 4,
-      city_id
+      city_id,
     });
-    return res.data; 
+    return res.data;
   } catch (error) {
     handleApiError(error);
   }

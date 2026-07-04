@@ -1,7 +1,7 @@
 // src/api/branchApi.ts
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/modules";
+const API_URL = "http://84.16.235.111:2161/api/modules";
 
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
@@ -9,7 +9,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     }
     // No response received (server down, network issue)
@@ -33,4 +33,3 @@ export const getModules = async () => {
     handleApiError(error);
   }
 };
-

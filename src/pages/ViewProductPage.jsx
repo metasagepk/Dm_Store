@@ -141,7 +141,7 @@ const ViewProductsByCategory = () => {
         );
         
         // Get image URL from the API response
-        const imageUrl = item.image_url || `http://84.16.235.111:2149/uploads/products/prod_${item.product_id}.png`;
+        const imageUrl = item.image_url || `http://localhost:5000/uploads/products/prod_${item.product_id}.png`;
         
         return {
           id: item?.product_id,
@@ -516,7 +516,7 @@ const ViewProductsByCategory = () => {
               Total Stock Value
             </span>
             <span className="text-lg font-semibold font-sans">
-              Rs {totalStockValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {totalStockValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </span>
           </div>
           <div className="flex-1 bg-gradient-to-r from-pink-500 to-red-300 p-4 rounded-xl border shadow-md flex flex-col">

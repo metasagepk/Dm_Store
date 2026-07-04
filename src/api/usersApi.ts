@@ -1,14 +1,10 @@
 // src/api/companyApi.ts
 import axios from "axios";
+import { getCurrentUserId } from "@/components/security/LoginPage";
+const API_URL = "http://84.16.235.111:2161/api/users";
 
-const API_URL = "http://84.16.235.111:2149/api/users";
 
-const getModuleId = (): string => {
-  return sessionStorage.getItem('selectedBranchId') || 'N/A';
-};
-
-const module_id = getModuleId(); 
-
+const user_id = getCurrentUserId();
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
     if (error.response) {
@@ -43,8 +39,7 @@ export const addUser = async (
   password: string,
   dep_id: number,
   branch_id :number,
-  role_id:number,
-  created_by:number
+  role_id:number
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -56,7 +51,7 @@ export const addUser = async (
       dep_id,
       branch_id,
       role_id,
-      created_by
+      created_by:user_id
     });
     return res.data;
   } catch (error) {
@@ -74,8 +69,7 @@ export const updateUser = async (
   dep_id: number,
   branch_id :number,
   role_id:number,
-  status:string,
-  updated_by:number,
+  status:string
 
 ) => {
   try {
@@ -90,7 +84,7 @@ export const updateUser = async (
       branch_id,
       role_id,
       status,
-      updated_by
+      updated_by:user_id
     });
     return res.data;
   } catch (error) {

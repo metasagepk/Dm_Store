@@ -1,21 +1,21 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/sales-invoices-return";
+const API_URL = "http://84.16.235.111:2161/api/sales-invoices-return";
 import { getCurrentUserId } from "@/components/security/LoginPage";
 
 // --- Utility Functions ---
 
 const getModuleId = (): string | null => {
-  return sessionStorage.getItem('selectedBranchId');
+  return sessionStorage.getItem("selectedBranchId");
 };
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
-    if (error.response) { 
+    if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -30,12 +30,12 @@ const handleApiError = (error: any) => {
 
 // 🔹 Get All Sale Invoices Return (Operation 1)
 export const getSalesInvoicesReturn = async () => {
-  const module_id = getModuleId(); 
+  const module_id = getModuleId();
 
   try {
-    const res = await axios.post(API_URL, { 
+    const res = await axios.post(API_URL, {
       operation: 1,
-      module_id,  
+      module_id,
     });
     return res.data;
   } catch (error) {
@@ -45,7 +45,7 @@ export const getSalesInvoicesReturn = async () => {
 
 // In your API file (SalesInvoiceReturnApi.js)
 export const createSalesInvoiceReturn = async (
-  sales_return_id:number,
+  sales_return_id: number,
   customer_id: number,
   invoice_date: string,
   return_date: string,
@@ -64,11 +64,11 @@ export const createSalesInvoiceReturn = async (
     discount: number;
     tax: number;
     uom: number;
-  }[]
+  }[],
 ) => {
   const module_id = getModuleId();
   const user_id = getCurrentUserId();
-  
+
   try {
     const res = await axios.post(API_URL, {
       operation: 2,
@@ -86,7 +86,7 @@ export const createSalesInvoiceReturn = async (
       total_amount,
       remarks,
       items,
-      created_by: user_id
+      created_by: user_id,
     });
     return res.data;
   } catch (error) {
@@ -115,11 +115,11 @@ export const updateSalesInvoiceReturn = async (
     discount: number;
     tax: number;
     uom: number;
-  }[]
+  }[],
 ) => {
   const module_id = getModuleId();
   const user_id = getCurrentUserId();
-  
+
   try {
     const res = await axios.post(API_URL, {
       operation: 3,
@@ -137,7 +137,7 @@ export const updateSalesInvoiceReturn = async (
       total_amount,
       remarks,
       items,
-      updated_by: user_id
+      updated_by: user_id,
     });
     return res.data;
   } catch (error) {
@@ -146,16 +146,18 @@ export const updateSalesInvoiceReturn = async (
 };
 
 // 🔹 Approve Sale Invoices Return (Operation 5)
-export const approveSalesInvoicesReturn = async (sales_return_ids: number[]) => {
+export const approveSalesInvoicesReturn = async (
+  sales_return_ids: number[],
+) => {
   const module_id = getModuleId();
   const user_id = getCurrentUserId();
-  
+
   try {
     const res = await axios.post(API_URL, {
       operation: 5,
       sales_return_ids,
       module_id,
-      updated_by: user_id
+      updated_by: user_id,
     });
 
     return res.data.data;

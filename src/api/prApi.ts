@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/purchase-requisitions";
+const API_URL = "http://84.16.235.111:2161/api/purchase-requisitions";
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -8,7 +8,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -19,12 +19,11 @@ const handleApiError = (error: any) => {
   throw new Error("Unexpected error occurred. Check console for details.");
 };
 
-
 // 🔹 Get All Purchase Requisitions
 export const getPRs = async () => {
   try {
     const res = await axios.post(API_URL, { operation: 1 });
-    return res.data ;
+    return res.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -38,7 +37,7 @@ export const createPR = async (
   item_id: number | null,
   qty: number | null,
   approved_by: number | null,
-  dep_id: number | null
+  dep_id: number | null,
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -49,11 +48,11 @@ export const createPR = async (
       item_id,
       qty,
       approved_by,
-      dep_id
+      dep_id,
     });
 
     // Backend expected: { success: true, po_id: 123, message: "PO created successfully" }
-    return res.data ;
+    return res.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -61,7 +60,6 @@ export const createPR = async (
 
 // 🔹 Update Purchase Requisition
 export const updatePR = async (
-    
   pr_id: number,
   created_by: number | null,
   status: string | null,
@@ -69,7 +67,7 @@ export const updatePR = async (
   item_id: number | null,
   qty: number | null,
   approved_by: number | null,
-  dep_id: number | null
+  dep_id: number | null,
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -81,9 +79,9 @@ export const updatePR = async (
       item_id,
       qty,
       approved_by,
-      dep_id
+      dep_id,
     });
-    return res.data ;
+    return res.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -95,11 +93,8 @@ export const deletePR = async (pr_id: number) => {
       operation: 4,
       pr_id,
     });
-    return res.data ; 
+    return res.data;
   } catch (error) {
     handleApiError(error);
   }
 };
-
-
-

@@ -1,83 +1,98 @@
-import React, { useEffect, useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { format } from "date-fns";
-import { Label } from '@/components/ui/label';
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
-
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Plus, Eye, Check, X, Edit, Trash2, Search, Package, ChevronsUpDown, Truck, CalendarIcon, Printer, RotateCcw, Undo, Loader2, MessageSquare, Users, MapPin, Building } from 'lucide-react';
-import { getCustomers } from '@/api/customerApi';
-import { getCompanies } from '@/api/getCompaniesApi';
-import { getBranches } from '@/api/branchApi';
-import { Popover, PopoverContent, PopoverTrigger, } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, } from "@/components/ui/command";
+import React, { useEffect, useState } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Plus,
+  Eye,
+  Check,
+  X,
+  Edit,
+  Trash2,
+  Search,
+  Package,
+  Printer,
+  Loader2,
+  Users,
+  CalendarIcon,
+  ChevronsUpDown,
+} from "lucide-react";
+import { getCustomers } from "@/api/customerApi";
+import { toast } from "../ui/use-toast";
+import {
+  getSaleInvoices,
+  createSalesInvoice,
+  deleteSalesInvoice,
+  approveSaleInvoices,
+  unapproveSaleInvoices,
+  updateSalesInvoice,
+  getCompanyimg,
+} from "@/api/salesInvoiceApi";
+import { fetchProducts } from "@/core/services/api/fetchProducts";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { getSOs } from '@/api/salesOrdersApi';
-import { toast } from '../ui/use-toast';
-import { createDC, getDeliveryChallans } from '@/api/deliveryChallansApi';
-import { getWarehouses } from '@/api/getWarehousesApi';
-import { set } from 'date-fns';
-import { getSaleInvoices, createSalesInvoice, deleteSalesInvoice, approveSaleInvoices, unapproveSaleInvoices, updateSalesInvoice, getItemsfordiscount  ,getCompanyimg } from '@/api/salesInvoiceApi';
+import { format } from "date-fns";
 
-// New import for Checkbox
-import { Checkbox } from '@/components/ui/checkbox';
-import { getFlock } from '@/api/flockApi';
-//import AhmadPoultryLogo from '@/assets/AhmadPoultryLogo.png';
-import { useNavigate } from 'react-router-dom';
-
-import { getbirdsVehicles } from '@/api/birdsVehiclesApi';
-import { getItems } from '@/api/itemsApi';
-import { date } from 'zod';
-
+// ==================== INTERFACES ====================
+interface SalesInvoiceItem {
+  item_id: number;
+  item_name: string;
+  uom?: string;
+  quantity: number;
+  unit_price?: number;
+  discount_percentage: number;
+  discount_amount?: number;
+  tax: number;
+  tax_amount?: number;
+  row_total?: number;
+  exclusive_amount?: number;
+  total_amount?: number;
+}
 
 interface SalesInvoice {
-    sales_invoice_id: number;
-    sales_invoice_no: number;
-    dc_id: number;
-    customer_id: number;
-    customer_name: string;
-    company_id: number;
-    company_name?: string;
-    branch_id: number;
-    branch_name: string;
-    flock_id: number;
-    flock_name: string;
-    invoice_date: Date;
-    sales_person_id: number;
-    sales_person_name: string;
-    receivable_account_id: number;
-    receivable_account_code: string;
-    payment_term: string;
-    credit_limit: number;
-    total_amount: number;
-    
-    commission_amount: number;
-    status: string;
-    vehicle_no: string;
-    remarks: string;
-    created_by: number;
-    updated_by: number;
-    updated_date: Date;
-    items: Array<{
-        extra_discount: number;
-        item_id: number; item_name: string;
-        uom?: string;
-        quantity: number; unit_price?: number; rate?: number; amount?: number; 
-        discount_percentage: number; discount_amount?: number; tax: number; tax_amount?: number; row_total?: number;
-        commission_percentge: number;
-    commission_amount: number;
-    }>;
-}
-interface Branch {
+  sales_invoice_id: number;
+  sales_invoice_no: number;
+  customer_id: number;
+  customer_name: string;
+  company_id: number;
+  company_name?: string;
   branch_id: number;
   branch_name: string;
+  invoice_date: Date;
+  total_amount: number;
   status: string;
+  remarks: string;
+  created_by: string;
+  updated_by: string | null;
+  updated_date: Date;
+  items: SalesInvoiceItem[];
 }
 
 interface CompanyData {
@@ -87,951 +102,985 @@ interface CompanyData {
   address: string;
   phone: string;
   email: string;
-  image: string; 
+  image: string;
   module_id: number;
 }
 
-interface viewingSO {
-    sales_invoice_id: number;
-    sales_invoice_no: number;
-    dc_id: number;
-    customer_id: number;
-    customer_name: string;
-    branch_id: number;
-    company_id:number;
-    company_name:string;
-    branch_name: string;
-    flock_id: number;
-    flock_name: string;
-    invoice_date: Date;
-    sales_person_id: number;
-    sales_person_name: string;
-    receivable_account_id: number;
-    receivable_account_code: string;
-    payment_term: string;
-    credit_limit: number;
-    total_amount: number;
-    commission_amount: number;
-    status: string;
-    vehicle_no: string;
-    remarks: string;
-    created_by: number;
-    updated_by: number;
-    updated_date: Date;
-    items: Array<{
-        item_id: number; 
-        item_name: string;
-        uom?: string;
-        extra_discount: number;
-        quantity: number; 
-        unit_price?: number; 
-        commission_percentge: number;
-        commission_amount: number;
-        rate?: number; 
-        amount?: number; 
-        discount_percentage: number; 
-        discount_amount?: number; 
-        tax: number; 
-        tax_amount?: number; 
-        row_total?: number;
-    }>;
+interface InvoiceFormItem {
+  item_id: number;
+  item_name: string;
+  uom: string;
+  quantity: number;
+  unit_price: number;
+  discount_percentage: number;
+  discount_amount: number;
+  tax: number;
+  tax_amount: number;
+  row_total: number;
 }
 
-const SalesInvoice: React.FC = () => {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [showForm, setShowForm] = useState(false);
-    const [editingInvoice, setEditingInvoice] = useState<SalesInvoice | null>(null);
-    const [salesInvoices, setSalesInvoices] = useState<SalesInvoice[]>([]); 
-    const [startDate, setStartDate] = useState<string>(() => {
-        const today = new Date().toISOString().split('T')[0];
-        return today;
-    });
+// ==================== SALES INVOICE FORM COMPONENT ====================
+// Replace the SalesInvoiceForm component with this version that uses a full page form
 
-    const [endDate, setEndDate] = useState<string>(() => {
-        const today = new Date().toISOString().split('T')[0];
-        return today;
-    });
+const SalesInvoiceForm: React.FC<SalesInvoiceFormProps> = ({
+  editingInvoice,
+  onSave,
+  onCancel,
+}) => {
+  const [customers, setCustomers] = useState<any[]>([]);
+  const [products, setProducts] = useState<any[]>([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDataLoaded, setIsDataLoaded] = useState(false);
+  const [isEditingDataLoaded, setIsEditingDataLoaded] = useState(false);
 
-    const [dateFilterApplied, setDateFilterApplied] = useState<boolean>(false);
-    const [isLoading, setIsLoading] = useState<boolean>(false);
-    const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
-    const [companyData, setCompanyData] = useState<CompanyData | null>(null);
+  const [customer_id, setCustomerId] = useState<number>(0);
+  const [customer_name, setCustomerName] = useState<string>("");
+  const [invoice_date, setInvoiceDate] = useState<Date>(new Date());
+  const [remarks, setRemarks] = useState<string>("");
+  const [total_amount, setTotalAmount] = useState<number>(0);
 
-    const [viewingSO, setViewingSO] = useState<viewingSO | null>(null);
-    const [viewDialogOpen, setViewDialogOpen] = useState(false);
-    const navigate = useNavigate();
-    
-    const permissions = JSON.parse(
-        sessionStorage.getItem('role_permissions') || '{}'
-    );
+  const [customerOpen, setCustomerOpen] = useState(false);
+  const [itemDropdown, setItemDropdown] = useState<number | null>(null);
 
-    const loadCompanyImage = async () => {
-        try {
-            const data = await getCompanyimg();
-            if (data && data.length > 0) {
-                setCompanyData(data[0]);
-            }
-        } catch (error) {
-            console.error("Error loading company image", error);
-        }
+  const [invoiceItems, setInvoiceItems] = useState<InvoiceFormItem[]>([
+    {
+      item_id: 0,
+      item_name: "",
+      uom: "",
+      quantity: 0,
+      unit_price: 0,
+      discount_percentage: 0,
+      discount_amount: 0,
+      tax: 0,
+      tax_amount: 0,
+      row_total: 0,
+    },
+  ]);
+
+  // Load form data
+  useEffect(() => {
+    const loadData = async () => {
+      try {
+        const [customersData, productsData] = await Promise.all([
+          getCustomers(),
+          fetchProducts(),
+        ]);
+
+        setCustomers(Array.isArray(customersData) ? customersData : customersData?.data ?? []);
+        
+        const transformedProducts = (productsData || []).map((product: any) => ({
+          product_id: product.product_id || product.id,
+          item_id: product.product_id || product.id,
+          item_name: product.product_name || product.name,
+          uom_name: product.uom_name,
+          uom_id: product.uom_id,
+          price: product.price,
+          rate: product.rate,
+          unit_price: product.unit_price,
+        }));
+        
+        setProducts(transformedProducts);
+        setIsDataLoaded(true);
+      } catch (error) {
+        console.error("Failed to load form data", error);
+        toast({
+          title: "Error",
+          description: "Failed to load data",
+          variant: "destructive",
+        });
+        setIsDataLoaded(true);
+      }
     };
 
-    useEffect(() => {
-        loadSalesInvoices(startDate, endDate);
-        loadCompanyImage();
-    }, []);
+    loadData();
+  }, []);
 
-    const loadSalesInvoices = async (from?: string, to?: string) => {
-        setIsLoading(true);
-        try {
-            const data = from && to
-                ? await getSaleInvoices(from, to)
-                : await getSaleInvoices();
-            
-            console.log("📦 Loaded invoices:", data);
-            if (data.length > 0) {
-                console.log("Sample invoice customer:", data[0].customer_name);
-            }
-            
-            setSalesInvoices(Array.isArray(data) ? data : []);
-        } catch (error) {
-            console.error("Error loading sales invoices", error);
-            setSalesInvoices([]); 
-            toast({
-                title: "Error",
-                description: "Failed to load sales invoices.",
-                variant: "destructive",
-            });
-        } finally {
-            setIsLoading(false);
-        }
-    };
+  // Reset form function
+  const resetForm = () => {
+    setCustomerId(0);
+    setCustomerName("");
+    setInvoiceDate(new Date());
+    setRemarks("");
+    setTotalAmount(0);
+    setInvoiceItems([
+      {
+        item_id: 0,
+        item_name: "",
+        uom: "",
+        quantity: 0,
+        unit_price: 0,
+        discount_percentage: 0,
+        discount_amount: 0,
+        tax: 0,
+        tax_amount: 0,
+        row_total: 0,
+      },
+    ]);
+    setIsEditingDataLoaded(false);
+  };
 
-    const getSelectedBranchId = (): string | null => {
-        return sessionStorage.getItem("selectedBranchId");
-    };
-
-    const getModuleId = () => {
-        const selectedBranchId = getSelectedBranchId();
-        const module_id = selectedBranchId && selectedBranchId !== 'N/A'
-            ? parseInt(selectedBranchId, 10)
-            : null;
-        return module_id;
+  // Load editing invoice data
+  useEffect(() => {
+    if (!editingInvoice) {
+      if (isDataLoaded) {
+        resetForm();
+      }
+      return;
     }
 
-    const module_id = getModuleId();
-    
-    const totalSIs = Array.isArray(salesInvoices) ? salesInvoices.length : 0;
-    const createdSIs = Array.isArray(salesInvoices) 
-        ? salesInvoices.filter(invoice => invoice?.status === 'CREATED').length 
-        : 0;
-    const totalValue = Array.isArray(salesInvoices) 
-        ? salesInvoices.reduce((sum, invoice) => sum + Number(invoice?.total_amount || 0), 0)
-        : 0;
+    if (!isDataLoaded || products.length === 0) {
+      return;
+    }
+
+    if (isEditingDataLoaded) {
+      return;
+    }
+
+    // Set basic invoice info
+    setCustomerId(editingInvoice.customer_id || 0);
+    setCustomerName(editingInvoice.customer_name || "");
+    setInvoiceDate(editingInvoice.invoice_date ? new Date(editingInvoice.invoice_date) : new Date());
+    setRemarks(editingInvoice.remarks || "");
+    setTotalAmount(Number(editingInvoice.total_amount || 0));
+
+    // Check if items exist
+    if (!editingInvoice.items || editingInvoice.items.length === 0) {
+      setIsEditingDataLoaded(true);
+      return;
+    }
+
+    // Map items
+    const mappedItems = editingInvoice.items.map((item) => {
+      const matchedProduct = products.find(p => Number(p.product_id) === Number(item.item_id));
       
-    const handleApproveInvoices = async () => {
-        if (selectedInvoices.length === 0) return;
-
-        try {
-            await approveSaleInvoices(selectedInvoices);
-            toast({
-                title: "Approved",
-                description: `${selectedInvoices.length} invoice(s) approved successfully.`,
-                duration: 3000,
-            });
-
-            setSelectedInvoices([]);
-            loadSalesInvoices();
-        } catch (error) {
-            toast({
-                title: "Error",
-                description: "Failed to approve selected invoices.",
-                variant: "destructive",
-                duration: 3000,
-            });
-            console.error("Error approving invoices:", error);
-        }
-    };
-
-    const handleApplyDateFilter = () => {
-        if (!startDate || !endDate) {
-            toast({
-                title: "Warning",
-                description: "Please select both start and end dates",
-                variant: "destructive",
-                duration: 3000,
-            });
-            return;
-        }
-
-        setDateFilterApplied(true);
-        loadSalesInvoices(startDate, endDate); 
-    };
+      const quantity = Number(item.quantity) || 0;
+      const unitPrice = Number(item.unit_price) || 0;
+      const discountPercentage = Number(item.discount_percentage) || 0;
+      const tax = Number(item.tax) || 0;
+      
+      const discountAmount = (quantity * unitPrice * discountPercentage) / 100;
+      const afterDiscount = (quantity * unitPrice) - discountAmount;
+      const taxAmount = (afterDiscount * tax) / 100;
+      const rowTotal = afterDiscount + taxAmount;
+      
+      return {
+        item_id: item.item_id,
+        item_name: matchedProduct?.item_name || item.item_name || `Item #${item.item_id}`,
+        uom: matchedProduct?.uom_name || item.uom || "",
+        quantity: quantity,
+        unit_price: unitPrice,
+        discount_percentage: discountPercentage,
+        discount_amount: discountAmount,
+        tax: tax,
+        tax_amount: taxAmount,
+        row_total: Number(item.total_amount) || rowTotal,
+      };
+    });
     
-    const handleClearDateFilter = () => {
-        setStartDate('');
-        setEndDate('');
-        setDateFilterApplied(false);
-        loadSalesInvoices();
+    setInvoiceItems(mappedItems);
+    setIsEditingDataLoaded(true);
+    
+  }, [editingInvoice, products, isDataLoaded, isEditingDataLoaded]);
+
+  const recalculateTotals = (items: InvoiceFormItem[]) => {
+    let total = 0;
+    const updatedItems = items.map((item) => {
+      const quantity = Number(item.quantity || 0);
+      const unitPrice = Number(item.unit_price || 0);
+      const discountPercentage = Number(item.discount_percentage || 0);
+
+      const subtotal = quantity * unitPrice;
+      const discountAmount = subtotal * (discountPercentage / 100);
+      const afterDiscount = subtotal - discountAmount;
+      const taxAmount = afterDiscount * (Number(item.tax || 0) / 100);
+      const rowTotal = afterDiscount + taxAmount;
+
+      total += rowTotal;
+
+      return {
+        ...item,
+        discount_amount: discountAmount,
+        tax_amount: taxAmount,
+        row_total: rowTotal,
+      };
+    });
+
+    setInvoiceItems(updatedItems);
+    setTotalAmount(total);
+  };
+
+  useEffect(() => {
+    if (invoiceItems.length > 0 && invoiceItems[0].item_id !== 0) {
+      recalculateTotals(invoiceItems);
+    }
+  }, [invoiceItems]);
+
+  const addItemRow = () => {
+    setInvoiceItems([
+      ...invoiceItems,
+      {
+        item_id: 0,
+        item_name: "",
+        uom: "",
+        quantity: 0,
+        unit_price: 0,
+        discount_percentage: 0,
+        discount_amount: 0,
+        tax: 0,
+        tax_amount: 0,
+        row_total: 0,
+      },
+    ]);
+  };
+
+  const removeItemRow = (index: number) => {
+    if (invoiceItems.length > 1) {
+      const newItems = invoiceItems.filter((_, i) => i !== index);
+      setInvoiceItems(newItems);
+    }
+  };
+
+  const handleSelectItem = (rowIndex: number, productId: number) => {
+    const selectedProduct = products.find((p) => Number(p.product_id) === Number(productId));
+    if (!selectedProduct) return;
+
+    const newItems = [...invoiceItems];
+    newItems[rowIndex] = {
+      ...newItems[rowIndex],
+      item_id: Number(productId),
+      item_name: selectedProduct.item_name || "",
+      uom: selectedProduct.uom_name || "",
+      unit_price: Number(selectedProduct.price || selectedProduct.rate || selectedProduct.unit_price || 0),
     };
+    setInvoiceItems(newItems);
+    setItemDropdown(null);
+  };
 
-    const handleUnapproveInvoices = async () => {
-        if (selectedInvoices.length === 0) return;
-
-        try {
-            await unapproveSaleInvoices(selectedInvoices);
-            toast({
-                title: "Unapproved",
-                description: `${selectedInvoices.length} invoice(s) unapproved successfully.`,
-                duration: 3000,
-            });
-
-            setSelectedInvoices([]);
-            loadSalesInvoices();
-        } catch (error) {
-            toast({
-                title: "Error",
-                description: "Failed to unapprove selected invoices.",
-                variant: "destructive",
-                duration: 3000,
-            });
-            console.error("Error unapproving invoices:", error);
-        }
+  const handleChangeRow = (index: number, field: keyof InvoiceFormItem, value: any) => {
+    const newItems = [...invoiceItems];
+    newItems[index] = {
+      ...newItems[index],
+      [field]: field === "quantity" || field === "unit_price" || field === "discount_percentage" || field === "tax"
+        ? value === "" ? 0 : Number(value)
+        : value,
     };
+    setInvoiceItems(newItems);
+  };
 
-    const handleViewSI = (sales_invoice_id: number) => {
-        const selectedSI = Array.isArray(salesInvoices) 
-            ? salesInvoices.find(si => si?.sales_invoice_id === sales_invoice_id)
-            : undefined;
-        if (selectedSI) {
-            setViewingSO(selectedSI);
-            setViewDialogOpen(true);
-        }
-    };
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-    const handleEditSI = (sales_invoice_id: number) => {
-        const selectedSI = Array.isArray(salesInvoices)
-            ? salesInvoices.find(si => si?.sales_invoice_id === sales_invoice_id)
-            : undefined;
-        if (selectedSI) {
-            setEditingInvoice(selectedSI);
-            setShowForm(true);
-        }
-    };
+    try {
+      if (!customer_id || customer_id === 0) {
+        toast({
+          title: "Customer Required",
+          description: "Please select a customer",
+          variant: "destructive",
+        });
+        setIsSubmitting(false);
+        return;
+      }
 
-    const handleDeleteSI = async (sales_invoice_id: number) => {
-        if (!window.confirm('Are you sure you want to delete this invoice?')) return;
-        try {
-            const res = await deleteSalesInvoice(sales_invoice_id);
-            if (res && (res.success === false)) {
-                throw new Error(res.message || 'Delete failed');
-            }
-            toast({ title: "Deleted", description: res?.message || "Invoice deleted successfully!" });
-            loadSalesInvoices();
-        } catch (error: any) {
-            console.error('Failed to delete invoice', error);
-            toast({ title: "Error", description: `Failed to delete invoice. ${error?.message ?? error}`, variant: "destructive" });
-        }
-    };
+      const validItems = invoiceItems.filter((it) => it.item_id !== 0 && it.quantity > 0);
 
-    const handleSaveSI = async (data: Omit<SalesInvoice, "sales_invoice_id">) => {
-        try {
-            const items = (data.items || []).map(it => ({
-                item_id: it.item_id,
-                quantity: it.quantity,
-                unit_price: it.rate ?? it.unit_price ?? 0,
-                discount_percentage: it.discount_percentage ?? 0,
-                discount_amount: it.discount_amount ?? 0,
-                tax: it.tax ?? 0,
-                extra_discount: (it as any).extra_discount ?? 0,
-                commission_percentge: it.commission_percentge ?? 0,
-                commission_amount: it.commission_amount ?? 0
-            }));
+      if (validItems.length === 0) {
+        toast({
+          title: "No Items",
+          description: "Please add at least one item with quantity",
+          variant: "destructive",
+        });
+        setIsSubmitting(false);
+        return;
+      }
 
-            if (editingInvoice) {
-                await updateSalesInvoice(
-                    editingInvoice.sales_invoice_id,
-                    data.customer_id,
-                    data.invoice_date,
-                    data.remarks,
-                    data.total_amount,
-                    data.commission_amount,
-                    data.company_id,
-                    data.branch_id,
-                    items
-                );
+      const itemsPayload = validItems.map((it) => ({
+        item_id: it.item_id,
+        quantity: it.quantity,
+        unit_price: it.unit_price,
+        discount_percentage: it.discount_percentage,
+        discount_amount: it.discount_amount,
+        tax: it.tax,
+      }));
 
-                toast({
-                    title: "Updated",
-                    description: "Sales invoice updated successfully!",
-                });
-            } else {
-                await createSalesInvoice(
-                    data.customer_id,
-                    data.invoice_date,
-                    data.remarks,
-                    data.total_amount,
-                    data.commission_amount,
-                    data.company_id,
-                    data.branch_id,
-                    items
-                );
+      const payload = {
+        customer_id: customer_id,
+        invoice_date: invoice_date,
+        remarks: remarks,
+        total_amount: total_amount,
+        company_id: null,
+        branch_id: 2,
+        items: itemsPayload,
+      };
 
-                toast({
-                    title: "Created",
-                    description: "Sales invoice created successfully!",
-                });
-            }
+      await onSave(payload);
+      onCancel();
+    } catch (error) {
+      console.error("Form submission failed", error);
+      toast({
+        title: "Error",
+        description: "Failed to save sales invoice",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-            setShowForm(false);
-            loadSalesInvoices();
-        } catch (error) {
-            console.error("Error saving Sales Invoice", error);
-            toast({
-                title: "Error",
-                description: "Failed to save Sales Invoice",
-                variant: "destructive",
-            });
-        }
-    };
+  if (!isDataLoaded) {
+    return (
+      <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center">
+        <Card className="w-full max-w-5xl mx-4">
+          <CardHeader>
+            <CardTitle>{editingInvoice ? "Edit Sales Invoice" : "Create Sales Invoice"}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="h-8 w-8 animate-spin" />
+              <span className="ml-2">Loading form data...</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
-    const handlePrint = (invoice: SalesInvoice) => {
+  return (
+    <div className="fixed inset-0 bg-black/50 z-50 overflow-y-auto">
+      <div className="min-h-screen py-4 px-4">
+        <Card className="w-full max-w-6xl mx-auto">
+          <CardHeader className="sticky top-0 bg-white z-10 border-b">
+            <div className="flex items-center justify-between">
+              <CardTitle className="text-2xl">
+                {editingInvoice ? "Edit Sales Invoice" : "Create Sales Invoice"}
+              </CardTitle>
+              <Button type="button" variant="ghost" onClick={onCancel} className="h-8 w-8 p-0">
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardHeader>
+          
+          <CardContent className="pt-6">
+            <form onSubmit={handleSubmit} className="space-y-2">
+              {/* Invoice Details */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Customer Selection */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Customer *</Label>
+                  <Popover open={customerOpen} onOpenChange={setCustomerOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        role="combobox"
+                        className="w-full justify-between"
+                      >
+                        {customer_id && customer_name ? customer_name : "Select Customer"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[400px] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search customer..." />
+                        <CommandEmpty>No customer found</CommandEmpty>
+                        <CommandGroup className="max-h-[300px] overflow-auto">
+                          {customers.map((customer) => (
+                            <CommandItem
+                              key={customer.customer_id}
+                              onSelect={() => {
+                                setCustomerId(customer.customer_id);
+                                setCustomerName(customer.customer_name);
+                                setCustomerOpen(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  customer_id === customer.customer_id ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              <Users className="mr-2 h-4 w-4" />
+                              {customer.customer_name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                </div>
+
+                {/* Invoice Date */}
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Invoice Date *</Label>
+                  <div className="relative">
+                    <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
+                    <input
+                      type="date"
+                      value={format(invoice_date, "yyyy-MM-dd")}
+                      onChange={(e) => setInvoiceDate(e.target.value ? new Date(e.target.value) : new Date())}
+                      className="w-full h-10 pl-10 pr-3 text-sm border rounded-md outline-none focus:ring-2 focus:ring-blue-500"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Remarks */}
+              <div className="space-y-2">
+                <Label className="text-sm font-medium">Remarks</Label>
+                <textarea
+                  value={remarks}
+                  onChange={(e) => setRemarks(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  rows={2}
+                  placeholder="Enter remarks..."
+                />
+              </div>
+
+              {/* Items Table */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label className="text-sm font-medium">Items</Label>
+                  <Button type="button" variant="outline" size="sm" onClick={addItemRow}>
+                    <Plus className="h-4 w-4 mr-1" /> Add Item
+                  </Button>
+                </div>
+
+                <div className="border rounded-md overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="bg-gray-50">
+                        <tr>
+                          <th className="px-3 py-2 text-left w-[30%]">Item</th>
+                          <th className="px-3 py-2 text-center w-[12%]">Quantity</th>
+                          <th className="px-3 py-2 text-center w-[12%]">Unit Price</th>
+                          <th className="px-3 py-2 text-center w-[12%]">Discount %</th>
+                          <th className="px-3 py-2 text-center w-[12%]">Tax %</th>
+                          <th className="px-3 py-2 text-right w-[15%]">Total</th>
+                          <th className="px-3 py-2 text-center w-[7%]">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {invoiceItems.map((item, index) => (
+                          <tr key={index} className="border-t">
+                            <td className="px-3 py-2">
+                              <Popover open={itemDropdown === index} onOpenChange={(open) => setItemDropdown(open ? index : null)}>
+                                <PopoverTrigger asChild>
+                                  <Button type="button" variant="outline" className="w-full justify-between text-sm">
+                                    {item.item_name || "Select Item"}
+                                    <ChevronsUpDown className="ml-2 h-3 w-3 opacity-50" />
+                                  </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[350px] p-0">
+                                  <Command>
+                                    <CommandInput placeholder="Search item..." />
+                                    <CommandEmpty>No item found</CommandEmpty>
+                                    <CommandGroup className="max-h-[250px] overflow-auto">
+                                      {products.map((product) => (
+                                        <CommandItem key={product.product_id} onSelect={() => handleSelectItem(index, product.product_id)}>
+                                          <Check className={cn("mr-2 h-3 w-3", item.item_id === product.product_id ? "opacity-100" : "opacity-0")} />
+                                          <Package className="mr-2 h-3 w-3" />
+                                          <span>{product.item_name}</span>
+                                          {product.uom_name && <span className="ml-2 text-xs text-gray-500">({product.uom_name})</span>}
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </Command>
+                                </PopoverContent>
+                              </Popover>
+                            </td>
+                            <td className="px-3 py-1">
+                              <Input type="number" min={0} step="0.001" value={item.quantity || ""} onChange={(e) => handleChangeRow(index, "quantity", e.target.value)} className="text-center h-8" placeholder="Qty" />
+                            </td>
+                            <td className="px-3 py-1">
+                              <Input type="number" min={0} step="0.001" value={item.unit_price || ""} onChange={(e) => handleChangeRow(index, "unit_price", e.target.value)} className="text-center h-8" placeholder="Price" />
+                            </td>
+                            <td className="px-3 py-1">
+                              <Input type="number" min={0} max={100} step="0.001" value={item.discount_percentage || ""} onChange={(e) => handleChangeRow(index, "discount_percentage", e.target.value)} className="text-center h-8" placeholder="Disc %" />
+                            </td>
+                            <td className="px-3 py-1">
+                              <Input type="number" min={0} max={100} step="0.001" value={item.tax || ""} onChange={(e) => handleChangeRow(index, "tax", e.target.value)} className="text-center h-8" placeholder="Tax %" />
+                            </td>
+                            <td className="px-3 py-1 text-right font-medium">{item.row_total.toFixed(2)}</td>
+                            <td className="px-3 py-1 text-center">
+                              {invoiceItems.length > 1 && (
+                                <Button type="button" variant="ghost" size="sm" onClick={() => removeItemRow(index)}>
+                                  <Trash2 className="h-4 w-4 text-red-500" />
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot className="bg-gray-50">
+                        <tr className="border-t">
+                          <td colSpan={5} className="px-3 py-2 text-right font-semibold">Total Amount:</td>
+                          <td className="px-3 py-2 text-right font-bold text-lg">{total_amount.toFixed(2)}</td>
+                          <td />
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white py-2">
+                <Button type="button" variant="outline" onClick={onCancel} size="lg">
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={
+                    isSubmitting ||
+                    !customer_id ||
+                    invoiceItems.filter((i) => i.item_id !== 0 && i.quantity > 0).length === 0
+                  }
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {editingInvoice ? "Updating..." : "Saving..."}
+                    </>
+                  ) : editingInvoice ? (
+                    "Update Invoice"
+                  ) : (
+                    "Create Invoice"
+                  )}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+// ==================== MAIN SALES INVOICE COMPONENT ====================
+const SalesInvoice: React.FC = () => {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [editingInvoice, setEditingInvoice] = useState<SalesInvoice | null>(null);
+  const [salesInvoices, setSalesInvoices] = useState<SalesInvoice[]>([]);
+  const [startDate, setStartDate] = useState<string>(() => new Date().toISOString().split("T")[0]);
+  const [endDate, setEndDate] = useState<string>(() => new Date().toISOString().split("T")[0]);
+  const [dateFilterApplied, setDateFilterApplied] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
+  const [companyData, setCompanyData] = useState<CompanyData | null>(null);
+  const [viewingInvoice, setViewingInvoice] = useState<SalesInvoice | null>(null);
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
+
+  const permissions = JSON.parse(sessionStorage.getItem("role_permissions") || "{}");
+
+  const loadCompanyImage = async () => {
+    try {
+      const data = await getCompanyimg();
+      if (data && data.length > 0) {
+        setCompanyData(data[0]);
+      }
+    } catch (error) {
+      console.error("Error loading company image", error);
+    }
+  };
+
+  useEffect(() => {
+    loadSalesInvoices(startDate, endDate);
+    loadCompanyImage();
+  }, []);
+
+  const loadSalesInvoices = async (from?: string, to?: string) => {
+    setIsLoading(true);
+    try {
+      const data = await getSaleInvoices(from, to);
+      setSalesInvoices(Array.isArray(data) ? data : []);
+    } catch (error) {
+      console.error("Error loading sales invoices", error);
+      setSalesInvoices([]);
+      toast({
+        title: "Error",
+        description: "Failed to load sales invoices.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const totalSIs = salesInvoices.length;
+  const createdSIs = salesInvoices.filter((invoice) => invoice?.status === "CREATED").length;
+  const totalValue = salesInvoices.reduce((sum, invoice) => sum + Number(invoice?.total_amount || 0), 0);
+
+  const handleApproveInvoices = async () => {
+    if (selectedInvoices.length === 0) {
+      toast({ title: "No Invoices Selected", description: "Please select at least one invoice to approve.", duration: 4000 });
+      return;
+    }
+
+    const selectedInvoiceData = filteredSI.filter((invoice) => selectedInvoices.includes(invoice.sales_invoice_id));
+    const invalidInvoices = selectedInvoiceData.filter((invoice) => invoice.status !== "CREATED");
+
+    if (invalidInvoices.length > 0) {
+      toast({ title: "Invalid Selection", description: `Cannot approve ${invalidInvoices.length} invoice(s) because they are not in CREATED status.`, duration: 5000, variant: "destructive" });
+      return;
+    }
+
+    try {
+      await approveSaleInvoices(selectedInvoices);
+      toast({ title: "Approved", description: `${selectedInvoices.length} invoice(s) approved successfully.`, duration: 3000 });
+      setSelectedInvoices([]);
+      loadSalesInvoices(startDate, endDate);
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to approve selected invoices.", variant: "destructive" });
+    }
+  };
+
+  const handleUnapproveInvoices = async () => {
+    if (selectedInvoices.length === 0) {
+      toast({ title: "No Invoices Selected", description: "Please select at least one invoice to unapprove.", duration: 4000 });
+      return;
+    }
+
+    const selectedInvoiceData = filteredSI.filter((invoice) => selectedInvoices.includes(invoice.sales_invoice_id));
+    const invalidInvoices = selectedInvoiceData.filter((invoice) => invoice.status !== "APPROVED" && invoice.status !== "CLOSED");
+
+    if (invalidInvoices.length > 0) {
+      toast({ title: "Invalid Selection", description: `Cannot unapprove ${invalidInvoices.length} invoice(s) because they are not in APPROVED or CLOSED status.`, duration: 5000, variant: "destructive" });
+      return;
+    }
+
+    const confirmed = window.confirm(`Are you sure you want to unapprove ${selectedInvoices.length} sales invoice(s)?`);
+    if (!confirmed) return;
+
+    try {
+      await unapproveSaleInvoices(selectedInvoices);
+      toast({ title: "Unapproved", description: `${selectedInvoices.length} invoice(s) unapproved successfully.`, duration: 3000 });
+      setSelectedInvoices([]);
+      loadSalesInvoices(startDate, endDate);
+    } catch (error) {
+      toast({ title: "Error", description: "Failed to unapprove selected invoices.", variant: "destructive" });
+    }
+  };
+
+  const handleApplyDateFilter = () => {
+    if (!startDate || !endDate) {
+      toast({ title: "Warning", description: "Please select both start and end dates", variant: "destructive" });
+      return;
+    }
+    setDateFilterApplied(true);
+    loadSalesInvoices(startDate, endDate);
+  };
+
+  const handleClearDateFilter = () => {
+    const today = new Date().toISOString().split("T")[0];
+    setStartDate(today);
+    setEndDate(today);
+    setDateFilterApplied(false);
+    loadSalesInvoices(today, today);
+  };
+
+  const handleViewInvoice = (sales_invoice_id: number) => {
+    const selectedSI = salesInvoices.find((si) => si?.sales_invoice_id === sales_invoice_id);
+    if (selectedSI) {
+      setViewingInvoice(selectedSI);
+      setViewDialogOpen(true);
+    }
+  };
+
+  const handleEditInvoice = (sales_invoice_id: number) => {
+    const selectedSI = salesInvoices.find((si) => si?.sales_invoice_id === sales_invoice_id);
+    if (selectedSI && selectedSI.status === "CREATED") {
+      setEditingInvoice(selectedSI);
+      setShowForm(true);
+    } else {
+      toast({ title: "Cannot Edit", description: "Only invoices with CREATED status can be edited.", variant: "destructive" });
+    }
+  };
+
+  const handleDeleteInvoice = async (sales_invoice_id: number) => {
+    if (!window.confirm("Are you sure you want to delete this invoice?")) return;
+    try {
+      await deleteSalesInvoice(sales_invoice_id);
+      toast({ title: "Deleted", description: "Invoice deleted successfully!" });
+      loadSalesInvoices(startDate, endDate);
+    } catch (error: any) {
+      toast({ title: "Error", description: `Failed to delete invoice: ${error?.message ?? error}`, variant: "destructive" });
+    }
+  };
+
+  const handleSaveInvoice = async (data: any) => {
+    try {
+      if (editingInvoice) {
+        await updateSalesInvoice(
+          editingInvoice.sales_invoice_id,
+          data.customer_id,
+          data.invoice_date,
+          data.remarks,
+          data.total_amount,
+          data.company_id,
+          data.branch_id,
+          data.items
+        );
+        toast({ title: "Updated", description: "Sales invoice updated successfully!" });
+      } else {
+        await createSalesInvoice(
+          data.customer_id,
+          data.invoice_date,
+          data.remarks,
+          data.total_amount,
+          data.company_id,
+          data.branch_id,
+          data.items
+        );
+        toast({ title: "Created", description: "Sales invoice created successfully!" });
+      }
+      setShowForm(false);
+      setEditingInvoice(null);
+      loadSalesInvoices(startDate, endDate);
+    } catch (error) {
+      console.error("Error saving Sales Invoice", error);
+      toast({ title: "Error", description: "Failed to save Sales Invoice", variant: "destructive" });
+      throw error;
+    }
+  };
+
+  const toggleSelectInvoice = (sales_invoice_id: number) => {
+    setSelectedInvoices((prev) => prev.includes(sales_invoice_id) ? prev.filter((id) => id !== sales_invoice_id) : [...prev, sales_invoice_id]);
+  };
+
+  const toggleSelectAll = () => {
+    const createdInvoices = filteredSI.filter((inv) => inv.status === "CREATED");
+    if (selectedInvoices.length === createdInvoices.length && createdInvoices.length > 0) {
+      setSelectedInvoices([]);
+    } else {
+      setSelectedInvoices(createdInvoices.map((inv) => inv.sales_invoice_id));
+    }
+  };
+
+  const handlePrint = (invoice: SalesInvoice) => {
     if (!invoice) return;
-    
+
     const printWindow = window.open("", "_blank", "width=800,height=1000");
     const invoiceDate = new Date(invoice.invoice_date);
-    const formattedDate = `${invoiceDate.getDate()}-${invoiceDate.toLocaleString("default", {
-        month: "short",
-    })}-${String(invoiceDate.getFullYear()).slice(-2)}`;
+    const formattedDate = `${invoiceDate.getDate()}-${invoiceDate.toLocaleString("default", { month: "short" })}-${String(invoiceDate.getFullYear()).slice(-2)}`;
+    const grandTotal = Number(invoice.total_amount || 0);
+    const customerDisplay = invoice.customer_name || "Walk In Customer";
 
-    const totalAmount = Number(invoice.total_amount || 0);
-    const grandTotal = totalAmount;
-    
-    // Get customer name for display
-    const customerDisplay = invoice.customer_name || 'Walk In Customer';
-    
-    // Fixed payment term extraction - handles "POS Sale - card payment" format
-    let paymentMethod = 'Not Specified';
-    
-    // First check if payment_term exists and has a value
-    if (invoice.payment_term && invoice.payment_term.trim() !== '') {
-        paymentMethod = invoice.payment_term.charAt(0).toUpperCase() + invoice.payment_term.slice(1).toLowerCase();
-    } 
-    // Then check remarks for payment information
-    else if (invoice.remarks) {
-        const remarksLower = invoice.remarks.toLowerCase();
-        
-        // Check for common payment patterns in remarks
-        if (remarksLower.includes('cash')) {
-            paymentMethod = 'Cash';
-        } else if (remarksLower.includes('card')) {
-            paymentMethod = 'Card';
-        } else if (remarksLower.includes('bank')) {
-            paymentMethod = 'Bank Transfer';
-        } else if (remarksLower.includes('pos')) {
-            paymentMethod = 'POS';
-        } else if (remarksLower.includes('cheque') || remarksLower.includes('check')) {
-            paymentMethod = 'Cheque';
-        } else {
-            // If we can't identify a specific method, use the whole remark
-            // but remove "POS Sale - " prefix if present
-            let remark = invoice.remarks;
-            if (remark.includes(' - ')) {
-                const parts = remark.split(' - ');
-                if (parts.length > 1) {
-                    paymentMethod = parts[1].charAt(0).toUpperCase() + parts[1].slice(1);
-                } else {
-                    paymentMethod = remark;
-                }
-            } else {
-                paymentMethod = remark;
-            }
-        }
-    }
-
-    // Get remarks for display
-    const invoiceRemarks = invoice.remarks || '';
-
-    const numberToWords = (num: number) => {
-        const a = [
-            '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven',
-            'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen',
-            'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'
-        ];
-
-        const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
-        const convert = (n: number): string => {
-            if (n < 20) return a[n];
-            if (n < 100) return b[Math.floor(n / 10)] + (n % 10 ? ' ' + a[n % 10] : '');
-            if (n < 1000)
-                return a[Math.floor(n / 100)] + ' Hundred' + (n % 100 ? ' and ' + convert(n % 100) : '');
-            if (n < 1_000_000)
-                return convert(Math.floor(n / 1000)) + ' Thousand' + (n % 1000 ? ' ' + convert(n % 1000) : '');
-            if (n < 1_000_000_000)
-                return convert(Math.floor(n / 1_000_000)) + ' Million' + (n % 1_000_000 ? ' ' + convert(n % 1_000_000) : '');
-            return convert(Math.floor(n / 1_000_000_000)) + ' Billion' + (n % 1_000_000_000 ? ' ' + convert(n % 1_000_000_000) : '');
-        };
-
-        return convert(num) + ' Only /-';
-    };
-
-    const logoSource = companyData?.image || '';
-    const companyName = companyData?.company_name || '';
+    const logoSource = companyData?.image ? companyData.image : "/logo.jpeg";
+    const companyName = companyData?.company_name || "";
     const companyAddress = companyData?.address || "";
     const companyPhone = companyData?.phone || "";
     const companyEmail = companyData?.email || "";
 
     const printContent = `
-        <html>
-            <head>
-                <title>Sales Invoice #${invoice.sales_invoice_no}</title>
-                <style>
-                    body {
-                        font-family: 'Times New Roman', serif;
-                        font-size: 12px;
-                        margin: 30px;
-                        color: #000;
-                    }
-                    .header {
-                        display: flex;
-                        align-items: flex-start;
-                        justify-content: space-between;
-                        margin-bottom: 10px;
-                    }
-                    .logo img {
-                        width: 100px;
-                    }
-                    .title {
-                        text-align: center;
-                        flex: 1;
-                    }
-                    .title h2 {
-                        margin: 0;
-                    }
-                    .title h4 {
-                        margin: 2px 0;
-                        text-decoration: underline;
-                    }
-                    .company-details {
-                        font-size: 11px;
-                        color: #666;
-                        margin-top: 5px;
-                    }
-                    .top-bar {
-                        display: flex;
-                        justify-content: space-between;
-                        margin: 10px 0 4px 0;
-                        font-size: 13px;
-                        font-weight: bold;
-                    }
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                    }
-                    .details-table td {
-                        font-size: 12px;
-                        border: 1px solid #000;
-                        padding: 4px;
-                    }
-                    .main-table th,
-                    .main-table td {
-                        border: 1px solid #000;
-                        padding: 8px;
-                        text-align: center;
-                        font-size: 12px;
-                        height: 28px; 
-                    }
-                    .text-left {
-                        text-align: left;
-                    }
-                    .footer {
-                        margin-top: 24px;
-                        font-size: 15px;
-                        font-weight: bold;
-                    }
-                    .footer-note {
-                        margin-top: 18px;
-                        font-style: italic;
-                        font-size: 13px;
-                    }
-                    .items-table {
-                        margin-top: 10px;
-                    }
-                    .items-table th, .items-table td {
-                        border: 1px solid #000;
-                        padding: 6px;
-                        text-align: center;
-                    }
-                    .signature-section {
-                        margin-top: 40px;
-                        display: flex;
-                        justify-content: space-between;
-                    }
-                    .signature-box {
-                        width: 45%;
-                        text-align: center;
-                        padding-top: 40px;
-                        position: relative;
-                    }
-                    .signature-line {
-                        border-top: 1px solid #000;
-                        width: 80%;
-                        margin: 0 auto;
-                        padding-top: 5px;
-                    }
-                    .signature-label {
-                        font-weight: bold;
-                        font-size: 13px;
-                    }
-                </style>
-            </head>
-            <body>
-                <div class="header">
-                    <div class="logo">
-                        ${logoSource ? `<img src="${logoSource}" alt="Company Logo" />` : ''}
-                    </div>
-                    <div class="title">
-                        <h2>${companyName}</h2>
-                        <div class="company-details">
-                            ${companyAddress ? `<div>${companyAddress}</div>` : ''}
-                            ${companyPhone ? `<div>${companyPhone} ${companyEmail ? '| ' + companyEmail : ''}</div>` : ''}
-                        </div>
-                        <h4>SALES INVOICE</h4>
-                    </div>
-                </div>
-
-                <div class="top-bar">
-                    <div>Date: ${formattedDate}</div>
-                    <div>Invoice No: ${invoice.sales_invoice_no}</div>
-                </div>
-
-                <table class="details-table">
-                    <tr>
-                        <td><strong>Customer:</strong> ${customerDisplay}</td>
-                        <td><strong>Payment Method:</strong> ${paymentMethod}</td>
-                    </tr>
-                    ${invoiceRemarks ? `
-                    <tr>
-                        <td colspan="2"><strong>Remarks:</strong> ${invoiceRemarks}</td>
-                    </tr>
-                    ` : ''}
-                </table>
-
-                <div class="items-table">
-                    <table class="main-table">
-                        <thead>
-                            <tr>
-                                <th>Sr#</th>
-                                <th>Item Name</th>
-                                <th>Quantity</th>
-                                <th>Price</th>
-                                <th>Total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${(invoice.items || []).map((item, index) => {
-                                const quantity = Number(item.quantity || 0);
-                                const unitPrice = Number(item.rate || item.unit_price || 0);
-                                const rowTotal = quantity * unitPrice;
-                                
-                                return `
-                                    <tr>
-                                        <td>${index + 1}</td>
-                                        <td class="text-left">${item.item_name || ''}</td>
-                                        <td>${quantity}</td>
-                                        <td>${unitPrice.toLocaleString()}</td>
-                                        <td>${rowTotal.toLocaleString()}</td>
-                                    </tr>
-                                `;
-                            }).join('')}
-                            <tr>
-                                <td colspan="4" style="text-align:right; font-weight:bold;">Grand Total:</td>
-                                <td style="font-weight:bold;">${grandTotal.toLocaleString()}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="footer">
-                    Amount in Words: <span style="font-weight:900;">${numberToWords(Math.round(grandTotal))}</span>
-                </div>
-
-                <div class="signature-section">
-                    <div class="signature-box">
-                        <div class="signature-label">Created by: ${invoice.created_by || ''}</div>
-                    </div>
-                    <div class="signature-box">
-                        <div class="signature-label">Approved by: ${invoice.updated_by || ""}</div>
-                    </div>
-                </div>
-
-                <div class="footer-note">
-                    <p>This is a system generated sales invoice and does not require signature or stamp.</p>
-                </div>
-
-                <script>
-                    window.onload = function () {
-                        window.print();
-                        setTimeout(() => window.close(), 500);
-                    };
-                </script>
-            </body>
-        </html>
+      <html>
+        <head>
+          <title>Sales Invoice #${invoice.sales_invoice_no}</title>
+          <style>
+            body { font-family: 'Times New Roman', serif; font-size: 12px; margin: 30px; }
+            .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+            .logo img { width: 100px; height: auto; max-height: 80px; object-fit: contain; }
+            .title { text-align: center; flex: 1; }
+            .title h2 { margin: 0; }
+            .title h4 { margin: 2px 0; text-decoration: underline; }
+            .company-details { font-size: 11px; color: #666; margin-top: 5px; }
+            .top-bar { display: flex; justify-content: space-between; margin: 10px 0 4px 0; font-size: 13px; font-weight: bold; }
+            table { width: 100%; border-collapse: collapse; }
+            .details-table td { border: 1px solid #000; padding: 4px; }
+            .main-table th, .main-table td { border: 1px solid #000; padding: 8px; text-align: center; }
+            .footer { margin-top: 24px; font-size: 15px; font-weight: bold; }
+            .signature-section { margin-top: 40px; display: flex; justify-content: space-between; }
+            .signature-box { width: 45%; text-align: center; padding-top: 40px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div class="logo"><img src="${logoSource}" alt="Logo" onerror="this.src='/logo.jpeg';" /></div>
+            <div class="title">
+              <h2>${companyName}</h2>
+              <div class="company-details">${companyAddress} ${companyPhone} ${companyEmail}</div>
+              <h4>SALES INVOICE</h4>
+            </div>
+          </div>
+          <div class="top-bar">
+            <div>Date: ${formattedDate}</div>
+            <div>Invoice No: ${invoice.sales_invoice_no}</div>
+          </div>
+          <table class="details-table">
+            <tr><td><strong>Customer:</strong> ${customerDisplay}</td></tr>
+            ${invoice.remarks ? `<tr><td><strong>Remarks:</strong> ${invoice.remarks}</td></tr>` : ""}
+          </table>
+          <table class="main-table">
+            <thead><tr><th>Sr#</th><th>Item Name</th><th>Quantity</th><th>Price</th><th>Total</th></tr></thead>
+            <tbody>
+              ${(invoice.items || []).map((item, index) => `
+                <tr>
+                  <td>${index + 1}</td>
+                  <td class="text-left">${item.item_name || ""}</td>
+                  <td>${item.quantity}</td>
+                  <td>${(item.unit_price || 0).toFixed(2)}</td>
+                  <td>${(item.quantity * (item.unit_price || 0)).toFixed(2)}</td>
+                </tr>
+              `).join("")}
+              <tr><td colspan="4" style="text-align:right; font-weight:bold;">Grand Total:</td><td>${grandTotal.toFixed(2)}</td></tr>
+            </tbody>
+          </table>
+          <div class="signature-section">
+            <div class="signature-box">Created by: ${invoice.created_by || ""}</div>
+            <div class="signature-box">Approved by: ${invoice.updated_by || ""}</div>
+          </div>
+          <script>window.onload = function() { window.print(); setTimeout(() => window.close(), 500); };</script>
+        </body>
+      </html>
     `;
 
     if (printWindow) {
-        printWindow.document.open();
-        printWindow.document.write(printContent);
-        printWindow.document.close();
+      printWindow.document.write(printContent);
+      printWindow.document.close();
     }
-};
+  };
 
-    // Safe filtering with null checks
-    const filteredSI = Array.isArray(salesInvoices) 
-        ? salesInvoices.filter((si) => {
-            if (!si) return false;
-            const term = (searchTerm || "").toLowerCase();
-            
-            // Ensure customer_name has a default value for searching
-            const customerName = si.customer_name || 'Walk In Customer';
-            
-            return (
-                customerName.toLowerCase().includes(term) ||
-                (si.branch_name || "").toLowerCase().includes(term) ||
-                (si.sales_invoice_no?.toString() || "").includes(term)
-            );
-        })
-        : [];
+  const filteredSI = salesInvoices.filter((si) => {
+    if (!si) return false;
+    const term = searchTerm.toLowerCase();
+    const customerName = si.customer_name || "Walk In Customer";
+    return customerName.toLowerCase().includes(term) || (si.branch_name || "").toLowerCase().includes(term) || (si.sales_invoice_no?.toString() || "").includes(term);
+  });
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'CREATED': return 'bg-gray-100 text-gray-800';
-            case 'SENT': return 'bg-blue-100 text-blue-800';
-            case 'RECEIVED': return 'bg-green-100 text-green-800';
-            case 'CANCELLED': return 'bg-red-100 text-red-800';
-            case 'APPROVED': return 'bg-green-100 text-green-800';
-            default: return 'bg-gray-100 text-gray-800';
-        }
-    };
-
-    const handleCheckboxChange = (sales_invoice_id: number, checked: boolean) => {
-        const invoice = Array.isArray(salesInvoices) 
-            ? salesInvoices.find(si => si?.sales_invoice_id === sales_invoice_id)
-            : undefined;
-
-        if (invoice?.status === 'CANCELLED') {
-            return;
-        }
-
-        if (checked) {
-            setSelectedInvoices((prev) => [...prev, sales_invoice_id]);
-        } else {
-            setSelectedInvoices((prev) => prev.filter(id => id !== sales_invoice_id));
-        }
-    };
-
-    // Show loading state
-    if (isLoading && !salesInvoices.length) {
-        return (
-            <div className="flex items-center justify-center h-64">
-                <div className="text-center">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-900 mx-auto"></div>
-                    <p className="mt-4 text-gray-600">Loading invoices...</p>
-                </div>
-            </div>
-        );
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "CREATED": return "bg-yellow-100 text-yellow-800";
+      case "APPROVED": return "bg-green-100 text-green-800";
+      case "CLOSED": return "bg-purple-600 text-white";
+      case "CANCELLED": return "bg-red-100 text-red-800";
+      default: return "bg-gray-100 text-gray-800";
     }
+  };
 
+  if (isLoading && !salesInvoices.length) {
     return (
-        <div className="space-y-6">
-            {/* Stats Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600">Total Invoices</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{totalSIs}</div>
-                    </CardContent>
-                </Card>
-                <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600">Created Invoices</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold text-green-600">{createdSIs}</div>
-                    </CardContent>
-                </Card>
-                <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
-                    <CardHeader className="pb-2">
-                        <CardTitle className="text-sm font-medium text-gray-600">Total Value</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        <div className="text-2xl font-bold">{totalValue.toLocaleString()}</div>
-                    </CardContent>
-                </Card>
-            </div>
-            
-            <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
-                <CardHeader>
-                    <div className="flex items-center justify-between">
-                        <CardTitle className="flex items-center gap-2">
-                            <Package className="h-5 w-5" />
-                            Sales Invoices
-                        </CardTitle>
-
-                        <div className="flex gap-2">
-                            {selectedInvoices.some(sales_invoice_id => {
-                                const invoice = Array.isArray(salesInvoices) 
-                                    ? salesInvoices.find(invoices => invoices?.sales_invoice_id === sales_invoice_id)
-                                    : undefined;
-                                return invoice?.status === 'APPROVED' || invoice?.status === 'CLOSED';
-                            }) && permissions.sales_unapprove === 1 && (
-                                <Button
-                                    className="bg-gradient-to-r from-orange-500 to-orange-700"
-                                    onClick={handleUnapproveInvoices}
-                                >
-                                    UnApprove ({selectedInvoices.length})
-                                </Button>
-                            )}
-                            {selectedInvoices.some(id => {
-                                const invoice = Array.isArray(salesInvoices)
-                                    ? salesInvoices.find(invoice => invoice?.sales_invoice_id === id)
-                                    : undefined;
-                                return invoice?.status === 'CREATED';
-                            }) && permissions.sales_approve === 1 && (
-                                <Button
-                                    className="bg-green-600 hover:bg-green-700 text-white"
-                                    onClick={handleApproveInvoices}
-                                >
-                                    Approve ({selectedInvoices.length})
-                                </Button>
-                            )}
-                        </div>
-                    </div>
-                    
-                    <div className="relative">
-                        <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <Input
-                            placeholder="Search by Customer, Branch or Invoice No..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="pl-10"
-                        />
-                    </div>
-
-                    <div className="flex gap-4 mt-4">
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium">Start Date:</span>
-                            <Input
-                                type="date"
-                                value={startDate}
-                                onChange={(e) => setStartDate(e.target.value)}
-                                className="w-40"
-                                max={endDate}
-                            />
-                        </div>
-                        
-                        <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium">End Date:</span>
-                            <Input
-                                type="date"
-                                value={endDate}
-                                onChange={(e) => setEndDate(e.target.value)}
-                                className="w-40"
-                                min={startDate}
-                            />
-                        </div>
-                        
-                        <Button
-                            onClick={handleApplyDateFilter}
-                            disabled={!startDate || !endDate || isLoading}
-                            className="bg-blue-500 hover:bg-blue-600 text-primary"
-                        >
-                            {isLoading ? "Loading..." : "Apply Date Filter"}
-                        </Button>
-                        
-                        {dateFilterApplied && (
-                            <Button
-                                onClick={handleClearDateFilter}
-                                variant="outline"
-                                className="border-red-500 text-red-500 hover:bg-red-50"
-                            >
-                                Clear Filter
-                            </Button>
-                        )}
-                    </div>
-                </CardHeader>
-                
-                <CardContent>
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Invoice No</TableHead>
-                                <TableHead>Invoice Date</TableHead>
-                                <TableHead>Customer Name</TableHead>
-                                <TableHead>Total Amount</TableHead>
-                                <TableHead>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {filteredSI.length > 0 ? (
-                                filteredSI.map((si) => {
-                                    if (!si) return null;
-                                    
-                                    const isCancelled = si.status === 'CANCELLED';
-                                    const isApproved = si.status === 'APPROVED';
-                                    const isClosed = si.status === 'CLOSED';
-                                    const isEditable = si.status === 'CREATED';
-
-                                    // Default to "Walk In Customer" if customer_name is empty
-                                    const customerDisplay = si.customer_name || 'Walk In Customer';
-
-                                    return (
-                                        <TableRow key={si.sales_invoice_id}>
-                                            <TableCell className="font-medium">{si.sales_invoice_no}</TableCell>
-                                            <TableCell>{si.invoice_date ? new Date(si.invoice_date).toLocaleDateString() : ''}</TableCell>
-                                            <TableCell>
-                                                 <span className="font-medium">{customerDisplay}</span>
-                                            </TableCell>
-                                            <TableCell className="font-medium">Rs {si.total_amount?.toLocaleString() || '0'}</TableCell>
-                                            <TableCell className="flex gap-2">
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => handleViewSI(si.sales_invoice_id)}
-                                                    title="Show Details"
-                                                >
-                                                    <Eye className="h-4 w-4" />
-                                                </Button>
-
-                                                {si.status === "CREATED" && (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="destructive"
-                                                        onClick={() => handleDeleteSI(si.sales_invoice_id)}
-                                                        title="Delete Invoice"
-                                                        disabled={isApproved || isClosed}
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                )}
-                                                <Button
-                                                    size="sm"
-                                                    variant="outline"
-                                                    onClick={() => handlePrint(si)}
-                                                >
-                                                    <Printer className="h-4 w-4" />
-                                                </Button>
-                                            </TableCell>
-                                        </TableRow>
-                                    );
-                                })
-                            ) : (
-                                <TableRow>
-                                    <TableCell colSpan={5} className="text-center py-8 text-gray-500">
-                                        {isLoading ? "Loading..." : "No invoices found"}
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
-
-            <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
-            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                    <DialogTitle>Sales Invoice Details</DialogTitle>
-                </DialogHeader>
-                {viewingSO && (
-                    <>
-                        <table className="w-full border border-gray-300 mb-4 text-sm">
-                            <tbody>
-                                <tr>
-                                    <td className="p-2 font-medium text-gray-600 border">Invoice Number</td>
-                                    <td className="p-2 border">{viewingSO.sales_invoice_no}</td>
-                                </tr>
-                                <tr>
-                                    <td className="p-2 font-medium text-gray-600 border">Invoice Date</td>
-                                    <td className="p-2 border">{viewingSO.invoice_date ? new Date(viewingSO.invoice_date).toLocaleDateString() : ''}</td>
-                                </tr>
-                                <tr>
-                                    <td className="p-2 font-medium text-gray-600 border">Customer Name</td>
-                                    <td className="p-2 border font-medium">
-                                        {viewingSO.customer_name || 'Walk In Customer'}
-                                    </td>
-                                </tr>
-                                {/* Remarks Section - Added */}
-                                <tr>
-                                    <td className="p-2 font-medium text-gray-600 border">Remarks</td>
-                                    <td className="p-2 border">
-                                        {viewingSO.remarks || 'No remarks'}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td className="p-2 font-medium text-gray-600 border">Total Amount</td>
-                                    <td className="p-2 border font-bold text-blue-600">
-                                        Rs {Number(viewingSO.total_amount || 0).toFixed(2)}
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        
-                        <h3 className="text-md font-semibold mb-2">Items</h3>
-                        <table className="w-full border border-gray-300 text-sm">
-                            <thead>
-                                <tr className="bg-gray-100">
-                                    <th className="p-2 border text-left">Item Name</th>
-                                    <th className="p-2 border text-left">Quantity</th>
-                                    <th className="p-2 border text-left">Rate</th>
-                                    <th className="p-2 border text-left">Discount %</th>
-                                    <th className="p-2 border text-left">Discount Amount</th>
-                                    <th className="p-2 border text-left">Row Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {(viewingSO.items || []).map((item, index) => {
-                                    const quantity = Number(item.quantity || 0);
-                                    const unitPrice = Number(item.rate || item.unit_price || 0);
-                                    const discountPercentage = Number(item.discount_percentage || 0);
-                                    const discountAmount = Number(item.discount_amount || 0);
-                                    const rowTotal = Number(item.row_total || (quantity * unitPrice - discountAmount));
-                                    
-                                    return (
-                                        <tr key={index}>
-                                            <td className="p-2 border">{item.item_name ?? '-'}</td>
-                                            <td className="p-2 border">{quantity}</td>
-                                            <td className="p-2 border">{unitPrice.toFixed(2)}</td>
-                                            <td className="p-2 border">{discountPercentage.toFixed(2)}%</td>
-                                            <td className="p-2 border">{discountAmount.toFixed(2)}</td>
-                                            <td className="p-2 border">{rowTotal.toFixed(2)}</td>
-                                        </tr>
-                                    );
-                                })}
-                            </tbody>
-                            <tfoot>
-                                <tr className="bg-gray-50 font-semibold">
-                                    <td colSpan={4} className="p-2 border text-right">Totals:</td>
-                                    <td className="p-2 border">
-                                        {viewingSO.items 
-                                            ? viewingSO.items.reduce((sum, item) => 
-                                                sum + Number(item.discount_amount || 0), 0).toFixed(2)
-                                            : '0.00'}
-                                    </td>
-                                    <td className="p-2 border font-bold">
-                                        Rs {Number(viewingSO.total_amount || 0).toFixed(2)}
-                                    </td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </>
-                )}
-            </DialogContent>
-        </Dialog>
+      <div className="flex items-center justify-center h-64">
+        <div className="text-center">
+          <Loader2 className="animate-spin rounded-full h-12 w-12 mx-auto" />
+          <p className="mt-4 text-gray-600">Loading invoices...</p>
         </div>
+      </div>
     );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total Invoices</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{totalSIs}</div></CardContent></Card>
+        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-gray-600">Created Invoices</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold text-green-600">{createdSIs}</div></CardContent></Card>
+        <Card><CardHeader className="pb-2"><CardTitle className="text-sm font-medium text-gray-600">Total Value</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{totalValue.toLocaleString()}</div></CardContent></Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <CardTitle className="flex items-center gap-2"><Package className="h-5 w-5" />Sales Invoices</CardTitle>
+            <div className="flex gap-2">
+              {selectedInvoices.length > 0 && (
+                <>
+                  {permissions.sales_approve === 1 && (
+                    <Button className="bg-green-600 hover:bg-green-700" onClick={handleApproveInvoices}>
+                      <Check className="h-4 w-4 mr-1" />Approve ({selectedInvoices.filter(id => filteredSI.find(i => i.sales_invoice_id === id)?.status === "CREATED").length})
+                    </Button>
+                  )}
+                  {permissions.sales_unapprove === 1 && (
+                    <Button className="bg-orange-600 hover:bg-orange-700" onClick={handleUnapproveInvoices}>
+                      <X className="h-4 w-4 mr-1" />Unapprove ({selectedInvoices.filter(id => {const inv = filteredSI.find(i => i.sales_invoice_id === id); return inv?.status === "APPROVED" || inv?.status === "CLOSED";}).length})
+                    </Button>
+                  )}
+                </>
+              )}
+              {permissions.sales_create === 1 && (
+                <Button onClick={() => setShowForm(true)}><Plus className="h-4 w-4 mr-1" />Create</Button>
+              )}
+            </div>
+          </div>
+
+          <div className="relative mt-4">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <Input placeholder="Search by Customer, Branch or Invoice No..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10" />
+          </div>
+
+          <div className="flex gap-4 mt-4">
+            <Input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-40" />
+            <Input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-40" />
+            <Button onClick={handleApplyDateFilter} disabled={isLoading}>{isLoading ? "Loading..." : "Apply Filter"}</Button>
+            {dateFilterApplied && <Button onClick={handleClearDateFilter} variant="outline">Clear Filter</Button>}
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead className="w-[50px]"><input type="checkbox" checked={filteredSI.filter(i => i.status === "CREATED").length > 0 && selectedInvoices.length === filteredSI.filter(i => i.status === "CREATED").length} onChange={toggleSelectAll} /></TableHead>
+                <TableHead>Invoice No</TableHead>
+                <TableHead>Invoice Date</TableHead>
+                <TableHead>Customer Name</TableHead>
+                <TableHead>Total Amount</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredSI.length > 0 ? filteredSI.map((si) => (
+                <TableRow key={si.sales_invoice_id}>
+                  <TableCell>{["CREATED", "APPROVED", "CLOSED"].includes(si.status) && <input type="checkbox" checked={selectedInvoices.includes(si.sales_invoice_id)} onChange={() => toggleSelectInvoice(si.sales_invoice_id)} />}</TableCell>
+                  <TableCell>{si.sales_invoice_no}</TableCell>
+                  <TableCell>{si.invoice_date ? new Date(si.invoice_date).toLocaleDateString() : ""}</TableCell>
+                  <TableCell>{si.customer_name || "Walk In Customer"}</TableCell>
+                  <TableCell>Rs {si.total_amount || "0.00"}</TableCell>
+                  <TableCell><Badge className={getStatusColor(si.status)}>{si.status}</Badge></TableCell>
+                  <TableCell className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => handleViewInvoice(si.sales_invoice_id)}><Eye className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="outline" onClick={() => handlePrint(si)}><Printer className="h-4 w-4" /></Button>
+                    {si.status === "CREATED" && <Button size="sm" variant="outline" onClick={() => handleEditInvoice(si.sales_invoice_id)}><Edit className="h-4 w-4" /></Button>}
+                    {si.status === "CREATED" && <Button size="sm" variant="destructive" onClick={() => handleDeleteInvoice(si.sales_invoice_id)}><Trash2 className="h-4 w-4" /></Button>}
+                  </TableCell>
+                </TableRow>
+              )) : (
+                <TableRow><TableCell colSpan={7} className="text-center py-8">{isLoading ? "Loading..." : "No invoices found"}</TableCell></TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader><DialogTitle>Sales Invoice Details</DialogTitle></DialogHeader>
+          {viewingInvoice && (
+            <>
+              <table className="w-full border mb-4 text-sm">
+                <tbody>
+                  <tr><td className="p-2 font-medium border">Invoice Number</td><td className="p-2 border">{viewingInvoice.sales_invoice_no}</td></tr>
+                  <tr><td className="p-2 font-medium border">Invoice Date</td><td className="p-2 border">{new Date(viewingInvoice.invoice_date).toLocaleDateString()}</td></tr>
+                  <tr><td className="p-2 font-medium border">Customer Name</td><td className="p-2 border">{viewingInvoice.customer_name || "Walk In Customer"}</td></tr>
+                  <tr><td className="p-2 font-medium border">Status</td><td className="p-2 border"><Badge className={getStatusColor(viewingInvoice.status)}>{viewingInvoice.status}</Badge></td></tr>
+                  <tr><td className="p-2 font-medium border">Remarks</td><td className="p-2 border">{viewingInvoice.remarks || "No remarks"}</td></tr>
+                  <tr><td className="p-2 font-medium border">Total Amount</td><td className="p-2 border font-bold">Rs {Number(viewingInvoice.total_amount || 0).toFixed(2)}</td></tr>
+                </tbody>
+              </table>
+              <h3 className="font-semibold mb-2">Items</h3>
+              <table className="w-full border text-sm">
+                <thead className="bg-gray-100"><tr><th className="p-2 border">Item Name</th><th className="p-2 border">Quantity</th><th className="p-2 border">Unit Price</th><th className="p-2 border">Discount %</th><th className="p-2 border">Tax %</th><th className="p-2 border">Total</th></tr></thead>
+                <tbody>{(viewingInvoice.items || []).map((item, idx) => (<tr key={idx}><td className="p-2 border">{item.item_name}</td><td className="p-2 border">{item.quantity}</td><td className="p-2 border">{item.unit_price?.toFixed(2)}</td><td className="p-2 border">{item.discount_percentage}%</td><td className="p-2 border">{item.tax}%</td><td className="p-2 border">{item.row_total?.toFixed(2)}</td></tr>))}</tbody>
+              </table>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {showForm && <SalesInvoiceForm editingInvoice={editingInvoice} onSave={handleSaveInvoice} onCancel={() => { setShowForm(false); setEditingInvoice(null); }} />}
+    </div>
+  );
 };
 
 export default SalesInvoice;

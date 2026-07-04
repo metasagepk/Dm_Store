@@ -1043,36 +1043,49 @@ const CPVForm: React.FC<CPVFormProps> = ({ onClose, onSave, entry }) => {
                         <TableRow key={index} className="hover:bg-purple-50">
                           <TableCell className="py-1 px-1 sm:px-2">
                             <Popover>
-                              <PopoverTrigger asChild>
-                                <Button className="w-full justify-between bg-indigo-50 border border border-purple-500 text-black h-8 sm:h-9 text-xs sm:text-sm px-2">
-                                  {line.account_id
-                                    ? `${accounts.find(a => a.account_id === line.account_id)?.account_name}`
-                                    : 'Select Debit Account'}
-                                  <ChevronsUpDown className="h-3 w-3 sm:h-4 sm:w-4 opacity-60 ml-1" />
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="bg-white w-[200px] sm:w-[250px]">
-                                <Command>
-                                  <CommandGroup className="max-h-[200px] overflow-auto">
-                                    {accounts.map(a => (
-                                      <CommandItem
-                                        key={a.account_id}
-                                        onSelect={() => updateLine(index, 'account_id', a.account_id)}
-                                        className="text-xs sm:text-sm"
-                                      >
-                                        <Check
-                                          className={cn(
-                                            "mr-2 h-3 w-3 sm:h-4 sm:w-4 text-green-500",
-                                            line.account_id === a.account_id ? "opacity-100" : "opacity-0"
-                                          )}
-                                        />
-                                        {a.account_code} - {a.account_name}
-                                      </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
+  <PopoverTrigger asChild>
+    <Button className="w-full justify-between bg-indigo-50 border border-purple-500 text-black h-8 sm:h-9 text-xs sm:text-sm px-2">
+      {line.account_id
+        ? `${accounts.find(a => a.account_id === line.account_id)?.account_name}`
+        : 'Select Debit Account'}
+      <ChevronsUpDown className="h-3 w-3 sm:h-4 sm:w-4 opacity-60 ml-1" />
+    </Button>
+  </PopoverTrigger>
+
+  <PopoverContent className="bg-white w-[250px] p-0">
+    <Command>
+
+      {/* Search Input */}
+      <CommandInput
+        placeholder="Search account..."
+        className="h-9 text-sm"
+      />
+
+      <CommandGroup className="max-h-[250px] overflow-auto">
+        {accounts.map(a => (
+          <CommandItem
+            key={a.account_id}
+            value={`${a.account_code} ${a.account_name}`}
+            onSelect={() => updateLine(index, 'account_id', a.account_id)}
+            className="text-xs sm:text-sm"
+          >
+            <Check
+              className={cn(
+                "mr-2 h-3 w-3 sm:h-4 sm:w-4 text-green-500",
+                line.account_id === a.account_id
+                  ? "opacity-100"
+                  : "opacity-0"
+              )}
+            />
+
+            {a.account_code} - {a.account_name}
+          </CommandItem>
+        ))}
+      </CommandGroup>
+
+    </Command>
+  </PopoverContent>
+</Popover>
                           </TableCell>
 
                           <TableCell className="py-1 px-1 sm:px-2">
@@ -1489,17 +1502,31 @@ const CPVPrintView: React.FC<CPVPrintViewProps> = ({ entry, onClose, companyData
           ) : (
             <div ref={componentRef}>
               {/* Updated Voucher Header with logo in top left */}
-              <div className="voucher-header">
-                <div className="logo-section">
-                  <img
-                    src={getLogoSource()}
-                    alt={companyData?.company_name || "Company Logo"}
-                    className="logo"
-                  />
-                </div>
-                <div className="title-section">
-                  <h1 className="text-xl font-bold uppercase">Cash Payment Voucher</h1>
-                </div>
+              <div style={{ 
+  textAlign: 'center', 
+  marginBottom: '20px', 
+  borderBottom: '2px solid #000', 
+  paddingBottom: '15px' 
+}}>
+  {/* Company Name */}
+  {companyData?.company_name && (
+    <h2 style={{ 
+      margin: '0 0 8px 0', 
+      fontSize: '20px', 
+      fontWeight: 'bold', 
+      textTransform: 'uppercase' 
+    }}>
+      {companyData.company_name}
+    </h2>
+  )}
+                <h1 style={{ 
+    margin: '15px 0 5px 0', 
+    fontSize: '18px', 
+    fontWeight: 'bold', 
+    textTransform: 'uppercase',
+  }}>
+    Cash Payment Voucher
+  </h1>
               </div>
 
               <div className="master-data-box">

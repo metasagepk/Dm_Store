@@ -45,8 +45,13 @@ const ItemProfitLoss: React.FC = () => {
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [product_id, setProductId] = useState<number>(0);
   const [productOpen, setProductOpen] = useState(false);
-  const [start_date, setStartDate] = useState("");
-  const [end_date, setEndDate] = useState("");
+  const getTodayDate = () => {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+};
+
+const [start_date, setStartDate] = useState(getTodayDate());
+const [end_date, setEndDate] = useState(getTodayDate());
   const [report, setReport] = useState<ProfitLossRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingProducts, setLoadingProducts] = useState(false);

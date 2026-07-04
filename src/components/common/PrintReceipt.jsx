@@ -1,4 +1,5 @@
 // PrintReceipt.js
+// PrintReceipt.js
 export const printReceipt = (receiptData) => {
   // Check if we're in a browser environment
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -28,12 +29,25 @@ export const printReceipt = (receiptData) => {
       shopName = 'Smart Shop',
       shopAddress = '',
       shopPhone = '',
-      customerName = 'Walk In Customer'
+      customerName = 'Walk In Customer',
+      invoiceDate = null  // Add invoiceDate parameter
     } = receiptData;
 
-    const currentDate = new Date();
-    const formattedDate = currentDate.toLocaleDateString('en-GB');
-    const formattedTime = currentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    // Use provided invoice date or fallback to current date
+    let formattedDate;
+    let formattedTime;
+    
+    if (invoiceDate) {
+      // If invoiceDate is provided, use it (could be string or Date object)
+      const date = new Date(invoiceDate);
+      formattedDate = date.toLocaleDateString('en-GB');
+      formattedTime = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } else {
+      // Fallback to current date and time
+      const currentDate = new Date();
+      formattedDate = currentDate.toLocaleDateString('en-GB');
+      formattedTime = currentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
 
     const receiptHTML = `
       <!DOCTYPE html>
@@ -224,7 +238,7 @@ export const printReceipt = (receiptData) => {
 
             <div class="info-row">
               <span>Date: ${formattedDate}</span>
-              <span>${formattedTime}</span>
+              <span>Time: ${formattedTime}</span>
             </div>
 
             <div class="invoice-section">

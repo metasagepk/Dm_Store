@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef ,useCallback} from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -6,7 +6,7 @@ import {
   TableBody,
   TableCell,
   TableHead,
-  TableHeader, 
+  TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import {
@@ -22,9 +22,16 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { Package, ChevronsUpDown, Check, Search, Printer, ArrowUp } from "lucide-react";
+import {
+  Package,
+  ChevronsUpDown,
+  Check,
+  Search,
+  Printer,
+  ArrowUp,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import AhmadPoultryLogo from '@/assets/AhmadPoultryLogo.png';
+import AhmadPoultryLogo from "@/assets/AhmadPoultryLogo.png";
 
 interface StockItem {
   item_id: string;
@@ -40,7 +47,7 @@ const FarmReports = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState<string>("");
-    const [showScrollToTop, setShowScrollToTop] = useState(false);
+  const [showScrollToTop, setShowScrollToTop] = useState(false);
 
   const printRef = useRef<HTMLDivElement>(null);
 
@@ -49,13 +56,13 @@ const FarmReports = () => {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("http://84.16.235.111:2149/api/item-stock", {
+      const response = await fetch("http://84.16.235.111:2161/api/item-stock", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          operation: 1
+          operation: 1,
         }),
       });
 
@@ -77,22 +84,22 @@ const FarmReports = () => {
     }
   };
 
-// Filter function to search ONLY by Item Name
-const filterStockData = (data: StockItem[], term: string) => {
-  if (!term.trim()) {
-    return data;
-  }
+  // Filter function to search ONLY by Item Name
+  const filterStockData = (data: StockItem[], term: string) => {
+    if (!term.trim()) {
+      return data;
+    }
 
-  const lowercasedTerm = term.toLowerCase();
-  
-  return data.filter(item => {
-    // Safely get item_name
-    const itemName = item?.item_name?.toLowerCase() || '';
-    
-    // Search ONLY in item_name
-    return itemName.includes(lowercasedTerm);
-  });
-};
+    const lowercasedTerm = term.toLowerCase();
+
+    return data.filter((item) => {
+      // Safely get item_name
+      const itemName = item?.item_name?.toLowerCase() || "";
+
+      // Search ONLY in item_name
+      return itemName.includes(lowercasedTerm);
+    });
+  };
 
   // Filter stock data based on search term
   useEffect(() => {
@@ -101,70 +108,74 @@ const filterStockData = (data: StockItem[], term: string) => {
   }, [searchTerm, stockData]);
 
   const formatNumber = (value: string) => {
-    if (!value) return '-';
-    
+    if (!value) return "0";
+
     const numValue = parseFloat(value);
-    if (isNaN(numValue)) return '-';
-    if (numValue === 0) return '-';
-    
-    return numValue.toLocaleString('en-IN', {
+    if (isNaN(numValue)) return "0";
+    if (numValue === 0) return "0";
+
+    return numValue.toLocaleString("en-IN", {
       minimumFractionDigits: 1,
-      maximumFractionDigits: 2
+      maximumFractionDigits: 2,
     });
   };
 
   const checkScrollTop = useCallback(() => {
-          if (!showScrollToTop && window.scrollY > 400) {
-              setShowScrollToTop(true);
-          } else if (showScrollToTop && window.scrollY <= 400) {
-              setShowScrollToTop(false);
-          }
-      }, [showScrollToTop]);
-  
-      useEffect(() => {
-          window.addEventListener('scroll', checkScrollTop);
-          return () => {
-              window.removeEventListener('scroll', checkScrollTop);
-          };
-      }, [checkScrollTop]);
-  
-      const scrollToTop = () => {
-          window.scrollTo({
-              top: 0,
-              behavior: 'smooth'
-          });
-      };
+    if (!showScrollToTop && window.scrollY > 400) {
+      setShowScrollToTop(true);
+    } else if (showScrollToTop && window.scrollY <= 400) {
+      setShowScrollToTop(false);
+    }
+  }, [showScrollToTop]);
+
+  useEffect(() => {
+    window.addEventListener("scroll", checkScrollTop);
+    return () => {
+      window.removeEventListener("scroll", checkScrollTop);
+    };
+  }, [checkScrollTop]);
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
   // Function to determine stock quantity color
   const getStockQuantityColor = (quantity: string) => {
-    if (!quantity) return 'text-gray-500';
-    
+    if (!quantity) return "text-gray-500";
+
     const numQuantity = parseFloat(quantity);
-    if (isNaN(numQuantity)) return 'text-gray-500';
-    
-    return numQuantity < 10 ? 'text-red-600 font-bold' : 'text-green-600 font-bold';
+    if (isNaN(numQuantity)) return "text-gray-500";
+
+    return numQuantity < 10
+      ? "text-red-600 font-bold"
+      : "text-green-600 font-bold";
   };
 
   // Function to determine stock quantity color for print
   const getStockQuantityColorForPrint = (quantity: string) => {
-    if (!quantity) return 'color: #6b7280;';
-    
+    if (!quantity) return "color: #6b7280;";
+
     const numQuantity = parseFloat(quantity);
-    if (isNaN(numQuantity)) return 'color: #6b7280;';
-    
-    return numQuantity < 10 ? 'color: #dc2626; font-weight: 700;' : 'color: #16a34a; font-weight: 700;';
+    if (isNaN(numQuantity)) return "color: #6b7280;";
+
+    return numQuantity < 10
+      ? "color: #dc2626; font-weight: 700;"
+      : "color: #16a34a; font-weight: 700;";
   };
 
   const handlePrint = () => {
     if (!printRef.current) return;
 
     const printContent = printRef.current.innerHTML;
-    const originalContent = document.body.innerHTML; 
+    const originalContent = document.body.innerHTML;
 
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open("", "_blank");
     if (!printWindow) return;
 
     // Define the dark grey color
-    const headerBgColor = '#8f8f8fff'; // Dark grey
+    const headerBgColor = "#8f8f8fff"; // Dark grey
 
     printWindow.document.write(`
       <!DOCTYPE html>
@@ -438,12 +449,16 @@ const filterStockData = (data: StockItem[], term: string) => {
               <div class="header-spacer"></div>
             </div>
 
-            ${searchTerm ? `
+            ${
+              searchTerm
+                ? `
               <div class="search-info">
                 Showing results for: <span class="search-term">"${searchTerm}"</span>
                 (${filteredStockData.length} items found)
               </div>
-            ` : ''}
+            `
+                : ""
+            }
 
             <table class="print-table">
               <thead>
@@ -455,15 +470,20 @@ const filterStockData = (data: StockItem[], term: string) => {
                 </tr>
               </thead>
               <tbody>
-                ${filteredStockData.length > 0 
-                  ? filteredStockData.map((item) => {
-                      const stockClass = parseFloat(item?.stock_quantity || '0') < 10 ? 'stock-low' : 'stock-ok';
-                      const safeItemId = item?.item_id || 'N/A';
-                      const safeItemName = item?.item_name || 'N/A';
-                      const safeUomId = item?.uom_id || 'N/A';
-                      const safeStockQuantity = item?.stock_quantity || '0';
-                      
-                      return `
+                ${
+                  filteredStockData.length > 0
+                    ? filteredStockData
+                        .map((item) => {
+                          const stockClass =
+                            parseFloat(item?.stock_quantity || "0") < 10
+                              ? "stock-low"
+                              : "stock-ok";
+                          const safeItemId = item?.item_id || "N/A";
+                          const safeItemName = item?.item_name || "N/A";
+                          const safeUomId = item?.uom_id || "N/A";
+                          const safeStockQuantity = item?.stock_quantity || "0";
+
+                          return `
                         <tr>
                           <td class="font-medium">${safeItemId}</td>
                           <td>${safeItemName}</td>
@@ -471,11 +491,12 @@ const filterStockData = (data: StockItem[], term: string) => {
                           <td class="text-right numeric-value bold-numeric ${stockClass}">${formatNumber(safeStockQuantity)}</td>
                         </tr>
                       `;
-                    }).join('')
-                  : `
+                        })
+                        .join("")
+                    : `
                     <tr>
                       <td colspan="4" class="no-data">
-                        ${searchTerm ? 'No stock items found matching your search.' : 'No stock items found.'}
+                        ${searchTerm ? "No stock items found matching your search." : "No stock items found."}
                       </td>
                     </tr>
                   `
@@ -495,7 +516,7 @@ const filterStockData = (data: StockItem[], term: string) => {
 
     printWindow.document.close();
     printWindow.focus();
-    
+
     setTimeout(() => {
       printWindow.print();
       printWindow.close();
@@ -526,7 +547,7 @@ const filterStockData = (data: StockItem[], term: string) => {
             <CardTitle className="flex items-center gap-2">
               <Package className="h-5 w-5" /> Stock Reports
             </CardTitle>
-            
+
             {/* Print Button */}
             <Button
               onClick={handlePrint}
@@ -543,12 +564,12 @@ const filterStockData = (data: StockItem[], term: string) => {
             <div className="flex items-center gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-<Input
-  placeholder="Search by item name only..."
-  value={searchTerm}
-  onChange={handleSearchChange}
-  className="pl-10 pr-4 py-2"
-/>
+                <Input
+                  placeholder="Search by item name only..."
+                  value={searchTerm}
+                  onChange={handleSearchChange}
+                  className="pl-10 pr-4 py-2"
+                />
                 {searchTerm && (
                   <button
                     onClick={clearSearch}
@@ -568,7 +589,7 @@ const filterStockData = (data: StockItem[], term: string) => {
                 {loading ? "Refreshing..." : "Refresh"}
               </Button>
             </div>
-            
+
             {searchTerm && (
               <div className="text-sm text-gray-600">
                 Showing {filteredStockData.length} of {stockData.length} items
@@ -584,7 +605,7 @@ const filterStockData = (data: StockItem[], term: string) => {
           {loading && (
             <div className="text-center py-4">Loading stock data...</div>
           )}
-          
+
           {error && (
             <div className="text-center py-4 text-red-500">{error}</div>
           )}
@@ -596,26 +617,41 @@ const filterStockData = (data: StockItem[], term: string) => {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-black hover:bg-black">
-                      <TableHead className="font-bold text-white bg-black">Item ID</TableHead>
-                      <TableHead className="font-bold text-white bg-black">Item Name</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-center">UOM Name</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-right">Stock Quantity</TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Item ID
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Item Name
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-center">
+                        UOM Name
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-right">
+                        Stock Quantity
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredStockData.length > 0 ? (
                       filteredStockData.map((item) => {
-                        const safeItemId = item?.item_id || 'N/A';
-                        const safeItemName = item?.item_name || 'N/A';
-                        const safeStockQuantity = item?.stock_quantity || '0';
-                        const uomname = item?.uom_name || 'N/A';
-                        
+                        const safeItemId = item?.item_id || "N/A";
+                        const safeItemName = item?.item_name || "N/A";
+                        const safeStockQuantity = item?.stock_quantity || "0";
+                        const uomname = item?.uom_name || "N/A";
+
                         return (
-                          <TableRow key={safeItemId} className="hover:bg-gray-50">
-                            <TableCell className="font-medium">{safeItemId}</TableCell>
+                          <TableRow
+                            key={safeItemId}
+                            className="hover:bg-gray-50"
+                          >
+                            <TableCell className="font-medium">
+                              {safeItemId}
+                            </TableCell>
                             <TableCell>{safeItemName}</TableCell>
                             <TableCell className="text-center">KG</TableCell>
-                            <TableCell className={`text-right font-mono font-bold ${getStockQuantityColor(safeStockQuantity)}`}>
+                            <TableCell
+                              className={`text-right font-mono font-bold ${getStockQuantityColor(safeStockQuantity)}`}
+                            >
                               {formatNumber(safeStockQuantity)}
                             </TableCell>
                           </TableRow>
@@ -623,9 +659,12 @@ const filterStockData = (data: StockItem[], term: string) => {
                       })
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={4} className="text-center text-gray-500 py-8">
-                          {searchTerm 
-                            ? "No stock items found matching your search." 
+                        <TableCell
+                          colSpan={4}
+                          className="text-center text-gray-500 py-8"
+                        >
+                          {searchTerm
+                            ? "No stock items found matching your search."
                             : "No stock data available."}
                         </TableCell>
                       </TableRow>
@@ -637,18 +676,18 @@ const filterStockData = (data: StockItem[], term: string) => {
           )}
         </CardContent>
       </Card>
-      
-                  {showScrollToTop && (
-                      <Button
-                          onClick={scrollToTop}
-                          size="icon"
-                          className="fixed bottom-6 right-6 z-50 rounded-full shadow-lg 
+
+      {showScrollToTop && (
+        <Button
+          onClick={scrollToTop}
+          size="icon"
+          className="fixed bottom-6 right-6 z-50 rounded-full shadow-lg 
                                    bg-blue-500 hover:bg-blue-600 transition-opacity duration-300"
-                          aria-label="Scroll to top"
-                      >
-                          <ArrowUp className="h-5 w-5" />
-                      </Button>
-                  )}
+          aria-label="Scroll to top"
+        >
+          <ArrowUp className="h-5 w-5" />
+        </Button>
+      )}
     </div>
   );
 };

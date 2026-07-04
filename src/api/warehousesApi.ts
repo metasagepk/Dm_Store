@@ -1,7 +1,7 @@
 // api/warehouse.ts
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/warehouses";
+const API_URL = "http://84.16.235.111:2161/api/warehouses";
 
 export interface Warehouse {
   warehouse_id: number;
@@ -15,7 +15,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -39,14 +39,14 @@ export const getwarehouses = async () => {
 export const addWarehouse = async (
   warehouse_code: string,
   warehouse_name: string,
-  address: string
+  address: string,
 ) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 2,
       warehouse_code,
       warehouse_name,
-      address
+      address,
     });
     return res.data;
   } catch (error) {
@@ -58,7 +58,7 @@ export const updateWarehouse = async (
   warehouse_id: number,
   warehouse_code: string,
   warehouse_name: string,
-  address: string
+  address: string,
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -66,7 +66,7 @@ export const updateWarehouse = async (
       warehouse_id,
       warehouse_code,
       warehouse_name,
-      address
+      address,
     });
     return res.data;
   } catch (error) {

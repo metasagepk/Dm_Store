@@ -83,7 +83,7 @@ const SalesModule: React.FC = () => {
             <ColorfulTabs value={activeTab} onValueChange={setActiveTab}>
                 <ColorfulTabsList className="grid w-full grid-cols-3 overflow-hidden">
                     {/* <ColorfulTabsTrigger value="overview">Overview</ColorfulTabsTrigger> */}
-                    {/* <ColorfulTabsTrigger value="SalesInvoiceReturn">SalesInvoiceReturn</ColorfulTabsTrigger> */}
+                    
 
                     
                     {/* <ColorfulTabsTrigger value="orders">Sales Orders</ColorfulTabsTrigger> */}
@@ -110,6 +110,7 @@ const SalesModule: React.FC = () => {
                     {/* <ColorfulTabsTrigger value="delivery-challans">Delivery Challans</ColorfulTabsTrigger> */}
                     <ColorfulTabsTrigger value="invoices">Invoices</ColorfulTabsTrigger>
                     <ColorfulTabsTrigger value="dashboard">POS System</ColorfulTabsTrigger>
+                    <ColorfulTabsTrigger value="SalesInvoiceReturn">SalesInvoiceReturn</ColorfulTabsTrigger>
                     <ColorfulTabsTrigger value="reports">Reports</ColorfulTabsTrigger>
                     {/* <ColorfulTabsTrigger value="salesperson">Sales Persons</ColorfulTabsTrigger> */}
                     {/* <ColorfulTabsTrigger value="customer">Customers</ColorfulTabsTrigger> */}

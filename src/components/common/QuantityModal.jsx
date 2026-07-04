@@ -16,8 +16,8 @@ const QuantityModal = ({ isOpen, product, onConfirm, onCancel }) => {
   }, [isOpen, product]);
 
   const handleConfirm = () => {
-    const finalQuantity = parseInt(quantity);
-    if (finalQuantity >= 1 && !isNaN(finalQuantity)) {
+    const finalQuantity = parseFloat(quantity);
+    if (finalQuantity > 0 && !isNaN(finalQuantity)) {
       onConfirm(product, finalQuantity);
     }
   };
@@ -40,36 +40,62 @@ const QuantityModal = ({ isOpen, product, onConfirm, onCancel }) => {
       return;
     }
     
-    // Parse the value
-    let parsedValue = parseInt(value);
+    // Allow decimal input (including decimal point)
+    const decimalRegex = /^\d*\.?\d*$/;
     
-    // Check if it's a valid number
-    if (!isNaN(parsedValue)) {
-      // Don't allow negative numbers
-      if (parsedValue < 1) {
-        setQuantity(1);
+    if (decimalRegex.test(value)) {
+      // Parse the value as float
+      let parsedValue = parseFloat(value);
+      
+      // Check if it's a valid number
+      if (!isNaN(parsedValue)) {
+        // Don't allow zero or negative numbers
+        if (parsedValue <= 0) {
+          setQuantity(0.001);
+        } else {
+          // Keep as string to allow typing decimals properly
+          setQuantity(value);
+        }
+      } else if (value === ".") {
+        // Allow typing decimal point
+        setQuantity("0.");
       } else {
-        setQuantity(parsedValue);
+        setQuantity(value);
       }
     }
   };
 
   const handleBlur = () => {
     // If field is empty or invalid, set to 1
-    if (quantity === "" || isNaN(parseInt(quantity)) || parseInt(quantity) < 1) {
+    if (quantity === "" || isNaN(parseFloat(quantity)) || parseFloat(quantity) <= 0) {
       setQuantity(1);
+    } else {
+      // Format to handle trailing decimal and ensure proper number
+      let num = parseFloat(quantity);
+      setQuantity(num);
     }
   };
 
   const incrementQuantity = () => {
-    const currentValue = quantity === "" ? 1 : parseInt(quantity);
-    setQuantity(currentValue + 1);
+    let currentValue = quantity === "" ? 0 : parseFloat(quantity);
+    if (isNaN(currentValue)) currentValue = 0;
+    
+    // Simple increment of 0.1 for any value
+    let newValue = currentValue + 0.1;
+    // Round to 3 decimal places to avoid floating point issues
+    newValue = Math.round(newValue * 1000) / 1000;
+    setQuantity(newValue);
   };
 
   const decrementQuantity = () => {
-    const currentValue = quantity === "" ? 1 : parseInt(quantity);
-    if (currentValue > 1) {
-      setQuantity(currentValue - 1);
+    let currentValue = quantity === "" ? 0 : parseFloat(quantity);
+    if (isNaN(currentValue)) currentValue = 0;
+    
+    let newValue = currentValue - 0.1;
+    if (newValue > 0) {
+      // Round to 3 decimal places to avoid floating point issues
+      newValue = Math.round(newValue * 1000) / 1000;
+      setQuantity(newValue);
     }
   };
 
@@ -91,7 +117,7 @@ const QuantityModal = ({ isOpen, product, onConfirm, onCancel }) => {
           </p>
           
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Quantity
+            Quantity <span className="text-xs text-gray-400"></span>
           </label>
           <div className="flex items-center gap-3">
             <button
@@ -104,13 +130,14 @@ const QuantityModal = ({ isOpen, product, onConfirm, onCancel }) => {
             <input
               ref={inputRef}
               type="text"
-              inputMode="numeric"
+              inputMode="decimal"
               value={quantity}
               onChange={handleQuantityChange}
               onBlur={handleBlur}
               onKeyDown={handleKeyDown}
               className="flex-1 text-center px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              placeholder="Enter quantity"
+              placeholder="Enter Quantity"
+              step="any"
             />
             <button
               onClick={incrementQuantity}
@@ -120,10 +147,18 @@ const QuantityModal = ({ isOpen, product, onConfirm, onCancel }) => {
               +
             </button>
           </div>
-          <p className="text-xs text-gray-400 mt-2">
-            Tip: Type directly to enter custom quantity
-          </p>
+          
         </div>
+
+        {quantity > 0 && !isNaN(parseFloat(quantity)) && (
+          <div className="mb-4 p-3 bg-blue-50 rounded-lg">
+            <p className="text-sm text-gray-700">
+              Total: <span className="font-bold text-blue-600">
+                Rs {(product.price * parseFloat(quantity)).toFixed(2)}
+              </span>
+            </p>
+          </div>
+        )}
 
         <div className="flex gap-3">
           <button

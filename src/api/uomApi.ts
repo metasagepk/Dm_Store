@@ -1,12 +1,11 @@
 // src/api/departmentApi.ts
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/uom";
-
+const API_URL = "http://84.16.235.111:2161/api/uom";
 
 const getModuleId = (): string => {
   // It's returned as a string, which is what the API likely expects (even if it's a number in the database)
-  return sessionStorage.getItem('selectedBranchId') || 'N/A'; 
+  return sessionStorage.getItem("selectedBranchId") || "N/A";
 };
 
 // Use the dynamic module_id
@@ -18,7 +17,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -30,7 +29,7 @@ const handleApiError = (error: any) => {
 };
 
 // 1️⃣ Get all departments
-export const getUOM= async () => {
+export const getUOM = async () => {
   try {
     const res = await axios.post(API_URL, { operation: 1 });
     return res.data;
@@ -40,14 +39,11 @@ export const getUOM= async () => {
 };
 
 // 2️⃣ Add department
-export const addUOM= async (
-  uom_name: string
- 
-) => {
+export const addUOM = async (uom_name: string) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 2,
-      uom_name
+      uom_name,
     });
     return res.data;
   } catch (error) {
@@ -56,15 +52,12 @@ export const addUOM= async (
 };
 
 // 3️⃣ Update department
-export const updateUOM = async (
-  uom_id: number,
-  uom_name: string
-) => {
+export const updateUOM = async (uom_id: number, uom_name: string) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 3,
       uom_id,
-      uom_name
+      uom_name,
     });
     return res.data;
   } catch (error) {
@@ -77,7 +70,7 @@ export const deleteUOM = async (uom_id: number) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 4,
-      uom_id
+      uom_id,
     });
     return res.data;
   } catch (error) {

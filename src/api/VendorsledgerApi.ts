@@ -1,14 +1,14 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/getVendorLedger";
-const image_URL = "http://84.16.235.111:2149/api/company";
+const API_URL = "http://84.16.235.111:2161/api/getVendorLedger";
+const image_URL = "http://84.16.235.111:2161/api/company";
 
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -23,17 +23,17 @@ const handleApiError = (error: any) => {
 export const getVendorLedger = async (
   account_id: number,
   start_date?: Date,
-  end_date?: Date
+  end_date?: Date,
 ) => {
   try {
     const requestData: any = { account_id };
-    
+
     if (start_date) {
-      requestData.start_date = start_date.toISOString().split('T')[0];
+      requestData.start_date = start_date.toISOString().split("T")[0];
     }
-    
+
     if (end_date) {
-      requestData.end_date = end_date.toISOString().split('T')[0];
+      requestData.end_date = end_date.toISOString().split("T")[0];
     }
 
     const res = await axios.post(API_URL, requestData);
@@ -47,8 +47,8 @@ export const getVendorLedger = async (
 // Get all companies
 export const getCompanies = async () => {
   try {
-    const res = await axios.post(image_URL, { 
-      operation: 1    
+    const res = await axios.post(image_URL, {
+      operation: 1,
     });
     return res.data;
   } catch (error) {
@@ -60,7 +60,7 @@ export const getCompanies = async () => {
 export const getCompanyimg = async () => {
   try {
     const res = await axios.post(image_URL, {
-      operation: 1
+      operation: 1,
     });
     return res.data;
   } catch (error) {

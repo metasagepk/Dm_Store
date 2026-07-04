@@ -708,7 +708,7 @@ const JVForm: React.FC<JVFormProps> = ({ onClose, onSave, entry }) => {
   const branchSearchPlaceholder ="Search branches...";
   const branchNotFoundText = "No branch found.";
 
-  useEffect(() => {
+ useEffect(() => {
   const fetchData = async () => {
     try {
       const [accountsData, branchData, vouchersData, expensesData] =
@@ -719,34 +719,51 @@ const JVForm: React.FC<JVFormProps> = ({ onClose, onSave, entry }) => {
           getExpense(),
         ]);
 
-      // FIX: Show both CREATED and APPROVED branches (remove branch_id === 1 filter)
-        const availableBranches = branchData.filter(
-          (branch: Branch) => branch.status === "APPROVED" || branch.status === "CREATED"
-        );
+      // FIX: Show both CREATED and APPROVED branches
+      const availableBranches = branchData.filter(
+        (branch: Branch) => branch.status === "APPROVED" || branch.status === "CREATED"
+      );
 
-        setBranches(availableBranches);
-
-        // Default branch = first available branch
-        if (!entry && availableBranches.length > 0) {
-          setBranchId(availableBranches[0].branch_id); 
-        }
-
+      setBranches(availableBranches);
       setAccounts(accountsData);
       setVouchers(vouchersData);
       setExpenses(expensesData);
 
       if (entry) {
+        // Populate form with entry data for editing
         setBranchId(entry.branch_id);
         setVoucherId(entry.voucher_id);
         setDescription(entry.description);
-         if (entry.entry_date) {
-  const date = new Date(entry.entry_date);
-  const formattedDate = date.toLocaleDateString('en-CA'); // YYYY-MM-DD
-  setEntryDate(formattedDate);
-}
+        
+        if (entry.entry_date) {
+          const date = new Date(entry.entry_date);
+          const formattedDate = date.toLocaleDateString('en-CA');
+          setEntryDate(formattedDate);
+        }
+        
+        // Populate journal lines for editing
+        if (entry.lines && Array.isArray(entry.lines) && entry.lines.length > 0) {
+          setEntryLines(entry.lines.map((line: JournalLine) => ({
+            account_id: line.account_id || 0,
+            item_id: line.item_id || 0,
+            quantity: line.quantity || 0,
+            rate: line.rate || 0,
+            debit: line.debit || 0,
+            credit: line.credit || 0,
+            description: line.description || ''
+          })));
+        } else {
+          setEntryLines([{ account_id: 0, item_id: 0, quantity: 0, rate: 0, debit: 0, credit: 0, description: '' }]);
+        }
       } else {
+        // Reset form for new entry
         setVoucherId(10);
         setDescription("");
+        setEntryDate(getTodayDate());
+        setEntryLines([{ account_id: 0, item_id: 0, quantity: 0, rate: 0, debit: 0, credit: 0, description: '' }]);
+        if (availableBranches.length > 0) {
+          setBranchId(availableBranches[0].branch_id);
+        }
       }
     } catch (err) {
       console.error("Error loading categories", err);
@@ -1485,17 +1502,43 @@ const JVPrintView: React.FC<JVPrintViewProps> = ({ entry, onClose, companyData }
           ) : (
             <div ref={componentRef}>
               {/* Updated Voucher Header with logo in top left */}
-              <div className="voucher-header">
-                <div className="logo-section">
-                  <img
-                    src={getLogoSource()}
-                    alt={companyData?.company_name || "Company Logo"}
-                    className="logo"
-                  />
-                </div>
-                <div className="title-section">
-                  <h1 className="text-xl font-bold uppercase">Journal Voucher</h1>
-                </div>
+              <div style={{ 
+  textAlign: 'center', 
+  marginBottom: '20px', 
+  borderBottom: '2px solid #000', 
+  paddingBottom: '15px' 
+}}>
+  {/* Company Name */}
+  {companyData?.company_name && (
+    <h2 style={{ 
+      margin: '0 0 8px 0', 
+      fontSize: '20px', 
+      fontWeight: 'bold', 
+      textTransform: 'uppercase' 
+    }}>
+      {companyData.company_name}
+    </h2>
+  )}
+  
+  {/* Company Address */}
+  {companyData?.address && (
+    <div style={{ 
+      fontSize: '12px', 
+      margin: '5px 0',
+      lineHeight: '1.4'
+    }}>
+      {companyData.address}
+    </div>
+  )}
+ <h1 style={{ 
+  margin: '15px 0 5px 0', 
+  fontSize: '18px', 
+  fontWeight: 'bold', 
+  textTransform: 'uppercase',
+  textDecoration: 'underline'
+}}>
+  Journal Voucher
+</h1>
               </div>
 
               <div className="master-data-box">
@@ -1565,32 +1608,27 @@ const JVPrintView: React.FC<JVPrintViewProps> = ({ entry, onClose, companyData }
                 </div>
               </div>
 
-              <div className="signature-block">
-                <div className="signature-item text-center min-w-[140px]">
-                  <span>{entry.created_by}</span>
-                  <div className="signature-line"></div>
-                  <span>Prepared By</span>
-                </div>
+             <div className="signature-block">
+  <div className="signature-item text-center min-w-[140px]">
+    <div className="signature-line"></div>
+    <span>Prepared By</span>
+  </div>
 
-                <div className="signature-item text-center min-w-[140px]">
-                  <span>{entry.created_by}</span>
-                  <div className="signature-line"></div>
-                  <span>Checked By</span>
-                </div>
-                <div className="signature-item text-center min-w-[140px]">
-                  <span>{entry.updated_by}</span>
-                      <br />
+  <div className="signature-item text-center min-w-[140px]">
+    <div className="signature-line"></div>
+    <span>Checked By</span>
+  </div>
+  
+  <div className="signature-item text-center min-w-[140px]">
+    <div className="signature-line"></div>
+    <span>Approved By</span>
+  </div>
 
-                  <div className="signature-line"></div>
-                  <span>Approved By</span>
-                </div>
-
-                                                                  <div className="signature-item text-center min-w-[140px]">
-    <br />
-                   <div className="signature-line"></div>
+  <div className="signature-item text-center min-w-[140px]">
+    <div className="signature-line"></div>
     <span>Received By</span>
   </div>
-              </div>
+</div>
 
               <p className="text-sm mt-10 text-gray-500 text-center">**This is a system generated voucher and does not require a signature or stamp.**</p>
             </div>

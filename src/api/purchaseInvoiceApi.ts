@@ -1,11 +1,11 @@
 import { getCurrentUserId } from "@/components/security/LoginPage";
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/purchase-invoices";
-const image_URL = "http://84.16.235.111:2149/api/company";
-const Vehicle_URL = "http://84.16.235.111:2149/api/vehicles";
-const PO_API_URL = "http://84.16.235.111:2149/api/getPOdetail";
-const grn_detail_API_URL = "http://84.16.235.111:2149/api/getGRNdetail";
+const API_URL = "http://84.16.235.111:2161/api/purchase-invoices";
+const image_URL = "http://84.16.235.111:2161/api/company";
+const Vehicle_URL = "http://84.16.235.111:2161/api/vehicles";
+const PO_API_URL = "http://84.16.235.111:2161/api/getPOdetail";
+const grn_detail_API_URL = "http://84.16.235.111:2161/api/getGRNdetail";
 const user_id = getCurrentUserId();
 
 /**
@@ -14,7 +14,7 @@ const user_id = getCurrentUserId();
  * @returns {string | null} The selected branch ID or null if not found.
  */
 const getModuleId = (): string | null => {
-  return sessionStorage.getItem('selectedBranchId');
+  return sessionStorage.getItem("selectedBranchId");
 };
 const module_id = getModuleId();
 
@@ -24,7 +24,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -36,20 +36,23 @@ const handleApiError = (error: any) => {
 };
 
 // 🔹 Get All GRNs
-export const getPurchaseinvoices = async (startDate?: string, endDate?: string) => {
+export const getPurchaseinvoices = async (
+  startDate?: string,
+  endDate?: string,
+) => {
   try {
-    const requestData: any = { 
-      operation: 1, 
-      module_id: module_id ,
-      created_by:user_id
+    const requestData: any = {
+      operation: 1,
+      module_id: module_id,
+      created_by: user_id,
     };
-    
+
     // Add date parameters if provided
     if (startDate && endDate) {
       requestData.start_date = startDate;
       requestData.end_date = endDate;
     }
-    
+
     const res = await axios.post(API_URL, requestData);
     return res.data.data;
   } catch (error) {
@@ -99,7 +102,7 @@ export const createPurchaseInvoice = async (
     unit_price: number;
     discount: number;
     discount_percentage: number;
-  }[]
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -147,7 +150,7 @@ export const updatePurchaseInvoice = async (
     unit_price: number;
     discount: number;
     discount_percentage: number;
-  }[]
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -174,7 +177,9 @@ export const updatePurchaseInvoice = async (
 };
 
 // 🔹 Approve Multiple Purchase Invoices (Bulk Status Update)
-export const approvePurchaseInvoices = async (purchase_invoice_ids: number[]) => {
+export const approvePurchaseInvoices = async (
+  purchase_invoice_ids: number[],
+) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 4,
@@ -188,7 +193,9 @@ export const approvePurchaseInvoices = async (purchase_invoice_ids: number[]) =>
   }
 };
 
-export const unapprovePurchaseInvoices = async (purchase_invoice_ids: number[]) => {
+export const unapprovePurchaseInvoices = async (
+  purchase_invoice_ids: number[],
+) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 5,
@@ -209,7 +216,7 @@ export const deletePurchaseInvoice = async (purchase_invoice_id: number) => {
       operation: 6,
       purchase_invoice_id,
       module_id,
-      updated_by: user_id
+      updated_by: user_id,
     });
     return res.data.data;
   } catch (error) {
@@ -220,7 +227,7 @@ export const deletePurchaseInvoice = async (purchase_invoice_id: number) => {
 export const getCompanyimg = async () => {
   try {
     const res = await axios.post(image_URL, {
-      operation: 1
+      operation: 1,
     });
     return res.data;
   } catch (error) {
@@ -231,7 +238,7 @@ export const getCompanyimg = async () => {
 export const getVehicles = async () => {
   try {
     const res = await axios.post(Vehicle_URL, {
-      operation: 1
+      operation: 1,
     });
     return res.data;
   } catch (error) {

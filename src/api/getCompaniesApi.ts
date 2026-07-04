@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/getCompanies";
+const API_URL = "http://84.16.235.111:2161/api/getCompanies";
 
 // Get all companies
 export const getCompanies = async () => {

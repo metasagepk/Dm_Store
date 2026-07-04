@@ -1,12 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { BarChart3, TrendingUp, Users, Package, Download, Calendar, Loader2 } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  BarChart3,
+  TrendingUp,
+  Users,
+  Package,
+  Download,
+  Calendar,
+  Loader2,
+} from "lucide-react";
 
 interface SalesData {
   period: string;
@@ -34,8 +55,8 @@ interface SalespersonPerformance {
 }
 
 const SalesReports: React.FC = () => {
-  const [dateRange, setDateRange] = useState('month');
-  const [reportType, setReportType] = useState('summary');
+  const [dateRange, setDateRange] = useState("month");
+  const [reportType, setReportType] = useState("summary");
   const [loading, setLoading] = useState(true);
   const [topProductsLoading, setTopProductsLoading] = useState(true);
   const [salesData, setSalesData] = useState<SalesData[]>([]);
@@ -44,53 +65,90 @@ const SalesReports: React.FC = () => {
     total_revenue: 0,
     total_orders: 0,
     total_customers: 0,
-    avg_order_value: 0
+    avg_order_value: 0,
   });
 
   const [salespeople] = useState<SalespersonPerformance[]>([
-    { id: '1', name: 'John Smith', orders: 45, revenue: 125000, commission: 6250, target: 120000 },
-    { id: '2', name: 'Sarah Johnson', orders: 38, revenue: 98000, commission: 4900, target: 100000 },
-    { id: '3', name: 'Mike Davis', orders: 52, revenue: 142000, commission: 7100, target: 130000 },
-    { id: '4', name: 'Lisa Brown', orders: 41, revenue: 115000, commission: 5750, target: 110000 },
+    {
+      id: "1",
+      name: "John Smith",
+      orders: 45,
+      revenue: 125000,
+      commission: 6250,
+      target: 120000,
+    },
+    {
+      id: "2",
+      name: "Sarah Johnson",
+      orders: 38,
+      revenue: 98000,
+      commission: 4900,
+      target: 100000,
+    },
+    {
+      id: "3",
+      name: "Mike Davis",
+      orders: 52,
+      revenue: 142000,
+      commission: 7100,
+      target: 130000,
+    },
+    {
+      id: "4",
+      name: "Lisa Brown",
+      orders: 41,
+      revenue: 115000,
+      commission: 5750,
+      target: 110000,
+    },
   ]);
 
   // Fetch top products data from API
   const fetchTopProducts = async (range: string) => {
     try {
       setTopProductsLoading(true);
-      
+
       // Map frontend date range to API operation for top products
       let operation = 3; // Operation 3 for top products
-      
-      const response = await fetch('http://84.16.235.111:2149/api/sales-dashboard', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+
+      const response = await fetch(
+        "http://84.16.235.111:2161/api/sales-dashboard",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            p_operation: operation,
+          }),
         },
-        body: JSON.stringify({
-          p_operation: operation
-        })
-      });
+      );
 
       const result = await response.json();
-      console.log('Top Products API Response:', result);
-      
-      if (result.status === 'success' && result.data && result.data.length > 0) {
+      console.log("Top Products API Response:", result);
+
+      if (
+        result.status === "success" &&
+        result.data &&
+        result.data.length > 0
+      ) {
         // Transform API data for top products table
-        const transformedProducts: ProductSales[] = result.data.map((item: any, index: number) => ({
-          id: item.product_id?.toString() || index.toString(),
-          name: item.product_name || 'N/A',
-          category: item.category_name || 'N/A',
-          quantity: parseFloat(item.quantity) || 0,
-          revenue: parseFloat(item.total_revenue) || 0
-        }));
-        
+        const transformedProducts: ProductSales[] = result.data.map(
+          (item: any, index: number) => ({
+            id: item.product_id?.toString() || index.toString(),
+            name: item.product_name || "N/A",
+            category: item.category_name || "N/A",
+            quantity: parseFloat(item.quantity) || 0,
+            revenue: parseFloat(item.total_revenue) || 0,
+          }),
+        );
+
         setTopProducts(transformedProducts);
       } else {
         setTopProducts([]);
       }
     } catch (error) {
-      console.error('Error fetching top products data:', error);
+      console.error("Error fetching top products data:", error);
       setTopProducts([]);
     } finally {
       setTopProductsLoading(false);
@@ -101,56 +159,66 @@ const SalesReports: React.FC = () => {
   const fetchDashboardData = async (range: string) => {
     try {
       setLoading(true);
-      
+
       // Map frontend date range to API operation
       let operation = 1;
-      switch(range) {
-        case 'week':
-          operation = 2; 
+      switch (range) {
+        case "week":
+          operation = 2;
           break;
-        case 'month':
-          operation = 2; 
+        case "month":
+          operation = 2;
           break;
-        case 'year':
-          operation = 2; 
+        case "year":
+          operation = 2;
           break;
         default:
           operation = 1;
       }
-      
-      const response = await fetch('http://84.16.235.111:2149/api/sales-dashboard', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
+
+      const response = await fetch(
+        "http://84.16.235.111:2161/api/sales-dashboard",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            p_operation: operation,
+          }),
         },
-        body: JSON.stringify({
-          p_operation: operation
-        })
-      });
+      );
 
       const result = await response.json();
-      console.log('API Response for', range, ':', result);
-      
-      if (result.status === 'success' && result.data && result.data.length > 0) {
+      console.log("API Response for", range, ":", result);
+
+      if (
+        result.status === "success" &&
+        result.data &&
+        result.data.length > 0
+      ) {
         const apiData = result.data[0];
-        
+
         // Update summary data
         setSummaryData({
           total_revenue: parseFloat(apiData.total_revenue) || 0,
           total_orders: parseFloat(apiData.total_orders) || 0,
           total_customers: parseFloat(apiData.total_customers) || 0,
-          avg_order_value: parseFloat(apiData.avg_order_value) || 0
+          avg_order_value: parseFloat(apiData.avg_order_value) || 0,
         });
-        
+
         // Update table data
         const transformedData: SalesData[] = result.data.map((item: any) => ({
-          period: item.periods && item.periods !== null ? item.periods : getPeriodLabel(range),
+          period:
+            item.periods && item.periods !== null
+              ? item.periods
+              : getPeriodLabel(range),
           revenue: parseFloat(item.total_revenue) || 0,
           orders: parseFloat(item.total_orders) || 0,
           customers: parseFloat(item.total_customers) || 0,
-          avg_order: parseFloat(item.avg_order_value) || 0
+          avg_order: parseFloat(item.avg_order_value) || 0,
         }));
-        
+
         setSalesData(transformedData);
       } else {
         // Handle empty response
@@ -158,17 +226,17 @@ const SalesReports: React.FC = () => {
           total_revenue: 0,
           total_orders: 0,
           total_customers: 0,
-          avg_order_value: 0
+          avg_order_value: 0,
         });
         setSalesData([]);
       }
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+      console.error("Error fetching dashboard data:", error);
       setSummaryData({
         total_revenue: 0,
         total_orders: 0,
         total_customers: 0,
-        avg_order_value: 0
+        avg_order_value: 0,
       });
       setSalesData([]);
     } finally {
@@ -179,15 +247,15 @@ const SalesReports: React.FC = () => {
   // Helper function to get period label
   const getPeriodLabel = (range: string): string => {
     const now = new Date();
-    switch(range) {
-      case 'week':
-        return `Week ${Math.ceil(now.getDate() / 7)} ${now.toLocaleString('default', { month: 'short' })} ${now.getFullYear()}`;
-      case 'month':
-        return `${now.toLocaleString('default', { month: 'short' })} ${now.getFullYear()}`;
-      case 'year':
+    switch (range) {
+      case "week":
+        return `Week ${Math.ceil(now.getDate() / 7)} ${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
+      case "month":
+        return `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
+      case "year":
         return `${now.getFullYear()}`;
       default:
-        return `${now.toLocaleString('default', { month: 'short' })} ${now.getFullYear()}`;
+        return `${now.toLocaleString("default", { month: "short" })} ${now.getFullYear()}`;
     }
   };
 
@@ -199,9 +267,9 @@ const SalesReports: React.FC = () => {
 
   const getPerformanceColor = (actual: number, target: number) => {
     const percentage = (actual / target) * 100;
-    if (percentage >= 100) return 'bg-green-100 text-green-800';
-    if (percentage >= 80) return 'bg-yellow-100 text-yellow-800';
-    return 'bg-red-100 text-red-800';
+    if (percentage >= 100) return "bg-green-100 text-green-800";
+    if (percentage >= 80) return "bg-yellow-100 text-yellow-800";
+    return "bg-red-100 text-red-800";
   };
 
   return (
@@ -210,7 +278,9 @@ const SalesReports: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Total Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Total Revenue
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -218,14 +288,18 @@ const SalesReports: React.FC = () => {
               {loading ? (
                 <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
               ) : (
-                <span className="text-2xl font-bold">Rs. {summaryData.total_revenue.toLocaleString()}</span>
+                <span className="text-2xl font-bold">
+                  Rs. {summaryData.total_revenue.toLocaleString()}
+                </span>
               )}
             </div>
           </CardContent>
         </Card>
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Total Orders</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Total Orders
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -233,14 +307,18 @@ const SalesReports: React.FC = () => {
               {loading ? (
                 <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
               ) : (
-                <span className="text-2xl font-bold">{summaryData.total_orders.toLocaleString()}</span>
+                <span className="text-2xl font-bold">
+                  {summaryData.total_orders.toLocaleString()}
+                </span>
               )}
             </div>
           </CardContent>
         </Card>
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Total Customers</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Total Customers
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -248,14 +326,18 @@ const SalesReports: React.FC = () => {
               {loading ? (
                 <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
               ) : (
-                <span className="text-2xl font-bold">{summaryData.total_customers.toLocaleString()}</span>
+                <span className="text-2xl font-bold">
+                  {summaryData.total_customers.toLocaleString()}
+                </span>
               )}
             </div>
           </CardContent>
         </Card>
         <Card className="bg-white/80 backdrop-blur-sm shadow-lg">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-gray-600">Avg Order Value</CardTitle>
+            <CardTitle className="text-sm font-medium text-gray-600">
+              Avg Order Value
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2">
@@ -263,7 +345,9 @@ const SalesReports: React.FC = () => {
               {loading ? (
                 <Loader2 className="h-5 w-5 animate-spin text-gray-400" />
               ) : (
-                <span className="text-2xl font-bold">Rs. {summaryData.avg_order_value.toLocaleString()}</span>
+                <span className="text-2xl font-bold">
+                  Rs. {summaryData.avg_order_value.toLocaleString()}
+                </span>
               )}
             </div>
           </CardContent>
@@ -296,20 +380,20 @@ const SalesReports: React.FC = () => {
         <CardContent>
           <Tabs defaultValue="summary" className="w-full">
             <TabsList className="grid w-full grid-cols-2 gap-2 bg-transparent p-1">
-              <TabsTrigger 
-                value="summary" 
+              <TabsTrigger
+                value="summary"
                 className="data-[state=active]:bg-blue-600 data-[state=active]:text-white bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
               >
                 Summary
               </TabsTrigger>
-              <TabsTrigger 
-                value="products" 
+              <TabsTrigger
+                value="products"
                 className="data-[state=active]:bg-purple-600 data-[state=active]:text-white bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors"
               >
                 Top Products
               </TabsTrigger>
             </TabsList>
-            
+
             <TabsContent value="summary" className="space-y-4">
               {loading ? (
                 <div className="flex justify-center items-center py-8">
@@ -329,11 +413,17 @@ const SalesReports: React.FC = () => {
                   <TableBody>
                     {salesData.map((data, index) => (
                       <TableRow key={index}>
-                        <TableCell className="font-medium">{data.period}</TableCell>
-                        <TableCell>Rs. {data.revenue.toLocaleString()}</TableCell>
+                        <TableCell className="font-medium">
+                          {data.period}
+                        </TableCell>
+                        <TableCell>
+                          Rs. {data.revenue.toLocaleString()}
+                        </TableCell>
                         <TableCell>{data.orders.toLocaleString()}</TableCell>
                         <TableCell>{data.customers.toLocaleString()}</TableCell>
-                        <TableCell>Rs. {data.avg_order.toLocaleString()}</TableCell>
+                        <TableCell>
+                          Rs. {data.avg_order.toLocaleString()}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
@@ -344,7 +434,7 @@ const SalesReports: React.FC = () => {
                 </div>
               )}
             </TabsContent>
-            
+
             <TabsContent value="products" className="space-y-4">
               {topProductsLoading ? (
                 <div className="flex justify-center items-center py-8">
@@ -363,12 +453,18 @@ const SalesReports: React.FC = () => {
                   <TableBody>
                     {topProducts.map((product) => (
                       <TableRow key={product.id}>
-                        <TableCell className="font-medium">{product.name}</TableCell>
+                        <TableCell className="font-medium">
+                          {product.name}
+                        </TableCell>
                         <TableCell>
                           <Badge variant="outline">{product.category}</Badge>
                         </TableCell>
-                        <TableCell>{product.quantity.toLocaleString()}</TableCell>
-                        <TableCell>Rs. {product.revenue.toLocaleString()}</TableCell>
+                        <TableCell>
+                          {product.quantity.toLocaleString()}
+                        </TableCell>
+                        <TableCell>
+                          Rs. {product.revenue.toLocaleString()}
+                        </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>

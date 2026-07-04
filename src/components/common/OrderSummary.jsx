@@ -7,7 +7,7 @@ import { createSalesInvoice } from "../../api/salesInvoiceApi";
 import { getCustomers } from "../../api/customerApi";
 
 // Import icons individually to avoid issues
-import { User, ChevronDown, CreditCard, TrendingUp, ShoppingCart, Banknote, Printer, Trash2 } from "lucide-react";
+import { User, ChevronDown, CreditCard, TrendingUp, ShoppingCart, Banknote, Printer, Trash2, Calendar } from "lucide-react";
 
 const OrderSummary = ({ 
   scannedBarcode, 
@@ -24,13 +24,25 @@ const OrderSummary = ({
   const [isProcessing, setIsProcessing] = useState(false);
   const [toast, setToast] = useState({ show: false, message: '', type: 'success' });
   const [remarks, setRemarks] = useState("");
+  const [invoiceDate, setInvoiceDate] = useState(() => {
+    // Set default to current date in YYYY-MM-DD format
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  });
+  const [showDatePicker, setShowDatePicker] = useState(false);
   
   // Customer dropdown states
   const [isCustomerDropdownOpen, setIsCustomerDropdownOpen] = useState(false);
   const [localSelectedCustomer, setLocalSelectedCustomer] = useState(propSelectedCustomer || null);
   const [customers, setCustomers] = useState([]);
   const [loadingCustomers, setLoadingCustomers] = useState(false);
+  const [customerSearchTerm, setCustomerSearchTerm] = useState("");
+  const [filteredCustomers, setFilteredCustomers] = useState([]);
   const customerDropdownRef = useRef(null);
+  const datePickerRef = useRef(null);
   
   const scrollContainerRef = useRef(null);
   const quantityInputRefs = useRef({});
@@ -48,6 +60,17 @@ const OrderSummary = ({
   const hideToast = () => {
     setToast({ show: false, message: '', type: 'success' });
   };
+
+  // Close date picker when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (datePickerRef.current && !datePickerRef.current.contains(event.target)) {
+        setShowDatePicker(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // Load customers from API
   const loadCustomers = async (isInitialLoad = false) => {
@@ -136,11 +159,17 @@ const OrderSummary = ({
   }, [propSelectedCustomer]);
 
   // Load customers when dropdown opens
-  useEffect(() => {
-    if (isCustomerDropdownOpen) {
-      loadCustomers(false);
-    }
-  }, [isCustomerDropdownOpen]);
+  // Filter customers based on search term
+useEffect(() => {
+  if (customerSearchTerm.trim() === "") {
+    setFilteredCustomers(customers);
+  } else {
+    const filtered = customers.filter(customer =>
+      customer.customer_name.toLowerCase().includes(customerSearchTerm.toLowerCase())
+    );
+    setFilteredCustomers(filtered);
+  }
+}, [customerSearchTerm, customers]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -350,7 +379,7 @@ const OrderSummary = ({
     const item = cartItems.find(i => i.barcode === barcode);
     if (!item) return;
     
-    let newQuantity = parseInt(e.target.value);
+    let newQuantity = parseFloat(e.target.value);
     
     if (e.target.value === "") {
       return;
@@ -418,6 +447,12 @@ const OrderSummary = ({
     setRemarks(e.target.value);
   };
 
+  // Handle invoice date change
+  const handleInvoiceDateChange = (e) => {
+    setInvoiceDate(e.target.value);
+    setShowDatePicker(false);
+  };
+
   // Calculations
   const subtotal = cartItems.reduce((total, item) => total + item.price * item.quantity, 0);
   const parsedDiscount = discountPercentage === "" ? 0 : parseFloat(discountPercentage) || 0;
@@ -474,7 +509,7 @@ const OrderSummary = ({
 
       const itemsForApi = cartItems.map(item => ({
         item_id: parseInt(item.id),
-        quantity: parseInt(item.quantity),
+        quantity: parseFloat(item.quantity),
         unit_price: parseFloat(item.price),
         discount_percentage: parseFloat(parsedDiscount),
         discount_amount: (item.price * item.quantity * parsedDiscount) / 100,
@@ -500,6 +535,10 @@ const OrderSummary = ({
         return;
       }
 
+      // Convert selected date to proper format for API
+      const selectedDate = new Date(invoiceDate);
+      const formattedDateForApi = selectedDate.toISOString();
+
       const receiptData = {
         cartItems: cartItems.map(item => ({
           ...item,
@@ -520,7 +559,8 @@ const OrderSummary = ({
         shopAddress: "Abc Street, City, Country",
         shopPhone: "+92-308-4416769",
         currency: "Rs",
-        customerName: localSelectedCustomer?.name || 'Walk In Customer'
+        customerName: localSelectedCustomer?.name || 'Walk In Customer',
+        invoiceDate: invoiceDate // Add date to receipt data for printing
       };
 
       const stockUpdateResult = await updateStockAfterSale(receiptData, products);
@@ -531,9 +571,10 @@ const OrderSummary = ({
           const branchIdValue = selectedBranchId ? parseInt(selectedBranchId) : null;
           const description = remarks || `POS Sale - ${paymentMethod} payment`;
           
+          // Pass the selected date to createSalesInvoice
           await createSalesInvoice(
             customerIdValue,
-            new Date(),
+            selectedDate, // Use selected date instead of new Date()
             description,
             totalAmount,
             0,
@@ -587,6 +628,17 @@ const OrderSummary = ({
     }
   };
 
+  // Format date for display
+  const formatDateForDisplay = (dateString) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-PK', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit'
+    });
+  };
+
   return (
     <div className="bg-white h-full flex flex-col overflow-hidden border border-gray-200">
       {/* Toast Notification */}
@@ -608,6 +660,32 @@ const OrderSummary = ({
             </h2>
           </div>
           
+          {/* Invoice Date Picker */}
+         <div className="relative" ref={datePickerRef}>
+  <button
+    onClick={() => setShowDatePicker(!showDatePicker)}
+    className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded text-xs border border-gray-200 hover:bg-gray-100 transition-colors"
+    type="button"
+    disabled={isProcessing}
+  >
+    {renderIcon(Calendar, 12, "text-gray-500")}
+    <span className="font-medium text-gray-600 text-xs">
+      {formatDateForDisplay(invoiceDate)}
+    </span>
+  </button>
+  
+{/* Simple Date Picker */}
+{showDatePicker && (
+  <div className="absolute top-full right-0 mt-1 bg-white border rounded shadow p-2 z-50">
+    <input
+      type="date"
+      value={invoiceDate}
+      onChange={handleInvoiceDateChange}
+      className="border rounded px-2 py-1 text-sm"
+    />
+  </div>
+)}
+</div>
           {/* Customer Dropdown */}
           <div className="relative" ref={customerDropdownRef}>
             <button
@@ -632,52 +710,80 @@ const OrderSummary = ({
             </button>
             
             {/* Dropdown Menu */}
-            {isCustomerDropdownOpen && (
-              <div className="absolute top-full right-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50 max-h-60 overflow-y-auto">
-                <div className="px-3 py-1.5 text-xs font-semibold text-gray-500 border-b border-gray-100">
-                  SELECT CUSTOMER
-                </div>
-                
-                {loadingCustomers ? (
-                  <div className="px-3 py-2 text-sm text-gray-500 text-center">Loading...</div>
+           {/* Dropdown Menu */}
+{isCustomerDropdownOpen && (
+  <div className="absolute top-full right-0 mt-1 w-56 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50">
+    {/* Search Input */}
+    <div className="px-2 py-1.5 border-b border-gray-100">
+      <div className="relative">
+        <input
+          type="text"
+          placeholder="Search customers..."
+          value={customerSearchTerm}
+          onChange={(e) => setCustomerSearchTerm(e.target.value)}
+          className="w-full px-2 py-1 text-sm border border-gray-200 rounded-md focus:outline-none focus:border-blue-400 focus:ring-1 focus:ring-blue-400"
+          autoFocus
+        />
+        {customerSearchTerm && (
+          <button
+            onClick={() => setCustomerSearchTerm('')}
+            className="absolute right-1 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            type="button"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+    </div>
+    
+    <div className="max-h-60 overflow-y-auto">
+      <div className="px-3 py-1.5 text-xs font-semibold text-gray-500 border-b border-gray-100">
+        SELECT CUSTOMER
+      </div>
+      
+      {loadingCustomers ? (
+        <div className="px-3 py-2 text-sm text-gray-500 text-center">Loading...</div>
+      ) : (
+        <>
+          {filteredCustomers.length > 0 ? (
+            filteredCustomers.map((customer) => (
+              <button
+                key={customer.customer_id}
+                onClick={() => handleCustomerSelect(customer)}
+                className={`w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 transition-colors ${
+                  localSelectedCustomer?.id === customer.customer_id ? 'bg-blue-50' : ''
+                }`}
+                type="button"
+              >
+                {customer.customer_type === 'credit' ? (
+                  renderIcon(TrendingUp, 12, localSelectedCustomer?.id === customer.customer_id ? 'text-blue-900' : 'text-gray-500')
                 ) : (
-                  <>
-                    {customers.length > 0 ? (
-                      customers.map((customer) => (
-                        <button
-                          key={customer.customer_id}
-                          onClick={() => handleCustomerSelect(customer)}
-                          className={`w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50 transition-colors ${
-                            localSelectedCustomer?.id === customer.customer_id ? 'bg-blue-50' : ''
-                          }`}
-                          type="button"
-                        >
-                          {customer.customer_type === 'credit' ? (
-                            renderIcon(TrendingUp, 12, localSelectedCustomer?.id === customer.customer_id ? 'text-blue-900' : 'text-gray-500')
-                          ) : (
-                            renderIcon(CreditCard, 12, localSelectedCustomer?.id === customer.customer_id ? 'text-blue-900' : 'text-gray-500')
-                          )}
-                          <div className="flex-1 text-left">
-                            <div className={`font-medium text-sm ${localSelectedCustomer?.id === customer.customer_id ? 'text-blue-900' : 'text-gray-700'}`}>
-                              {customer.customer_name}
-                            </div>
-                          </div>
-                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                            customer.customer_type === 'credit' 
-                              ? 'bg-orange-100 text-orange-700' 
-                              : 'bg-blue-100 text-blue-700'
-                          }`}>
-                            {customer.customer_type === 'credit' ? 'Credit' : 'Debit'}
-                          </span>
-                        </button>
-                      ))
-                    ) : (
-                      <div className="px-3 py-2 text-sm text-gray-500 text-center">No customers found</div>
-                    )}
-                  </>
+                  renderIcon(CreditCard, 12, localSelectedCustomer?.id === customer.customer_id ? 'text-blue-900' : 'text-gray-500')
                 )}
-              </div>
-            )}
+                <div className="flex-1 text-left">
+                  <div className={`font-medium text-sm ${localSelectedCustomer?.id === customer.customer_id ? 'text-blue-900' : 'text-gray-700'}`}>
+                    {customer.customer_name}
+                  </div>
+                </div>
+                <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                  customer.customer_type === 'credit' 
+                    ? 'bg-orange-100 text-orange-700' 
+                    : 'bg-blue-100 text-blue-700'
+                }`}>
+                  {customer.customer_type === 'credit' ? 'Credit' : 'Debit'}
+                </span>
+              </button>
+            ))
+          ) : (
+            <div className="px-3 py-2 text-sm text-gray-500 text-center">
+              {customerSearchTerm ? 'No matching customers found' : 'No customers found'}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  </div>
+)}
           </div>
         </div>
         
@@ -782,7 +888,7 @@ const OrderSummary = ({
           <div className="space-y-1">
             <div className="flex justify-between text-sm">
               <span className="text-gray-600">Subtotal</span>
-              <span className="font-semibold">Rs {subtotal.toFixed(2)}</span>
+              <span className="font-semibold">Rs {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
             </div>
             
             <div className="flex justify-between items-center text-sm">
@@ -805,7 +911,7 @@ const OrderSummary = ({
                   <span className="text-gray-600 text-sm">%</span>
                 </div>
                 <span className="text-blue-900 text-sm font-semibold">
-                  -Rs {discountAmount.toFixed(2)}
+                  -Rs {discountAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
               </div>
             </div>
@@ -813,7 +919,7 @@ const OrderSummary = ({
             <div className="border-t border-gray-200 pt-1 mt-1">
               <div className="flex justify-between font-semibold text-base">
                 <span>Total</span>
-                <span className="text-blue-900">Rs {totalAmount.toFixed(2)}</span>
+                <span className="text-blue-900">Rs {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             </div>
           </div>

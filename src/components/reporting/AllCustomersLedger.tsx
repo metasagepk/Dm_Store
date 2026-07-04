@@ -53,8 +53,13 @@ const CustomerBalance: React.FC = () => {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [companyData, setCompanyData] = useState<Company | null>(null);
   const [selectedAccountCode, setSelectedAccountCode] = useState<string>(''); // Changed to account_code
-  const [start_date, setStartDate] = useState('');
-  const [end_date, setEndDate] = useState('');
+  const getTodayDate = () => {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+};
+
+const [start_date, setStartDate] = useState(getTodayDate());
+const [end_date, setEndDate] = useState(getTodayDate());
 
   // Format date to DD-MMM-YYYY
   const formatDate = (dateString: string | Date): string => {

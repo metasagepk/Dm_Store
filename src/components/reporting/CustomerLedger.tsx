@@ -66,8 +66,13 @@ const CustomerLedger: React.FC = () => {
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [companyData, setCompanyData] = useState<Company | null>(null);
   const [account_id, setAccountId] = useState<number>(0);
-  const [start_date, setStartDate] = useState('');
-  const [end_date, setEndDate] = useState('');
+  const getTodayDate = () => {
+  const today = new Date();
+  return today.toISOString().split('T')[0];
+};
+
+const [start_date, setStartDate] = useState(getTodayDate());
+const [end_date, setEndDate] = useState(getTodayDate());
 
   // Format running balance string (e.g., "585800.0 CR") to display format
   const formatRunningBalance = (balanceString: string): string => {

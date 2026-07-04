@@ -187,9 +187,9 @@ const POSLayout = () => {
         if (prod.image_url) {
           imageUrl = prod.image_url;
         } else if (prod.image_ext && prod.product_id) {
-          imageUrl = `http://84.16.235.111:2149/uploads/products/prod_${prod.product_id}.${prod.image_ext}`;
+          imageUrl = `http://localhost:5000/uploads/products/prod_${prod.product_id}.${prod.image_ext}`;
         } else if (prod.product_id) {
-          imageUrl = `http://84.16.235.111:2149/uploads/products/prod_${prod.product_id}.png`;
+          imageUrl = `http://localhost:5000/uploads/products/prod_${prod.product_id}.png`;
         }
         const quantity = parseInt(prod.quantity) || 0;
         return {

@@ -2,18 +2,19 @@
 import axios from "axios";
 import { getCurrentUserId } from "@/components/security/LoginPage";
 
-const API_URL = "http://84.16.235.111:2149/api/flock";
+const API_URL = "http://84.16.235.111:2161/api/flock";
 
 const getModuleId = (): number | null => {
-  const selectedBranchId = sessionStorage.getItem('selectedBranchId');
+  const selectedBranchId = sessionStorage.getItem("selectedBranchId");
   // Parse the ID to a number if it's not "N/A", otherwise set to null for the API
-  const module_id = selectedBranchId && selectedBranchId !== 'N/A'
-    ? parseInt(selectedBranchId, 10)
-    : null;
+  const module_id =
+    selectedBranchId && selectedBranchId !== "N/A"
+      ? parseInt(selectedBranchId, 10)
+      : null;
   return module_id;
 };
 
-const user_id = getCurrentUserId(); 
+const user_id = getCurrentUserId();
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -21,7 +22,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -49,7 +50,7 @@ export const addFlock = async (
   company_id: number,
   city_id: number,
   region_id: number,
-  flock_details: any[] = []
+  flock_details: any[] = [],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -62,7 +63,7 @@ export const addFlock = async (
       region_id,
       module_id: getModuleId(), // Convert to number or null
       created_by: user_id,
-      flock_details: flock_details.length > 0 ? flock_details : undefined
+      flock_details: flock_details.length > 0 ? flock_details : undefined,
     });
     return res.data.data;
   } catch (error) {
@@ -78,7 +79,7 @@ export const updateFlock = async (
   company_id: number,
   city_id: number,
   region_id: number,
-  flock_details: any[] = []
+  flock_details: any[] = [],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -92,7 +93,7 @@ export const updateFlock = async (
       region_id,
       updated_by: user_id,
       module_id: getModuleId(), // Convert to number or null
-      flock_details: flock_details.length > 0 ? flock_details : undefined
+      flock_details: flock_details.length > 0 ? flock_details : undefined,
     });
     return res.data.data;
   } catch (error) {
@@ -105,7 +106,7 @@ export const deleteFlock = async (flock_id: number) => {
     const res = await axios.post(API_URL, {
       operation: 4,
       flock_id,
-      module_id: getModuleId() // Convert to number or null
+      module_id: getModuleId(), // Convert to number or null
     });
     return res.data.data;
   } catch (error) {
@@ -116,10 +117,10 @@ export const deleteFlock = async (flock_id: number) => {
 // Get by branch_id
 export const getFlockByBranch = async (branch_id: number) => {
   try {
-    const res = await axios.post(API_URL, { 
-      operation: 6, 
-      branch_id, 
-      module_id: getModuleId() // Convert to number or null
+    const res = await axios.post(API_URL, {
+      operation: 6,
+      branch_id,
+      module_id: getModuleId(), // Convert to number or null
     });
     return res.data.data;
   } catch (error) {

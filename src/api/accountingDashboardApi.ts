@@ -1,13 +1,13 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/accounting-dashboard";
+const API_URL = "http://84.16.235.111:2161/api/accounting-dashboard";
 
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -21,7 +21,7 @@ const handleApiError = (error: any) => {
 export const getBalanceSheet = async () => {
   try {
     const res = await axios.get(API_URL);
-   console.log("API Response:", res.data);
+    console.log("API Response:", res.data);
     return res.data;
   } catch (error) {
     handleApiError(error);

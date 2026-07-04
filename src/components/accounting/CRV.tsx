@@ -1082,34 +1082,50 @@ const CRVForm: React.FC<CRVFormProps> = ({ onClose, onSave, entry }) => {
                         <TableRow key={index} className="hover:bg-purple-50">
                           <TableCell className="py-1 px-1 sm:px-2">
                             <Popover>
-                              <PopoverTrigger asChild>
-                                <Button className="w-full justify-between bg-indigo-50 border-indigo-300 text-black h-8 sm:h-9 text-xs sm:text-sm px-2 border border-purple-500">
-                                  {line.account_id
-                                    ? `${accounts.find(a => a.account_id === line.account_id)?.account_name}`
-                                    : 'Select Credit Account'}
-                                  <ChevronsUpDown className="h-3 w-3 sm:h-4 sm:w-4 opacity-60 ml-1" />
-                                </Button>
-                              </PopoverTrigger>
-                              <PopoverContent className="bg-white w-[200px] sm:w-[250px]">
-                                <Command>
-                                  <CommandGroup className="max-h-[200px] overflow-auto">
-                                    {accounts.map(a => (
-                                      <CommandItem
-                                        key={a.account_id}
-                                        onSelect={() => updateLine(index, 'account_id', a.account_id)}
-                                        className="text-xs sm:text-sm"
-                                      >
-                                        <Check className={cn(
-                                          "mr-2 h-3 w-3 sm:h-4 sm:w-4 text-green-500",
-                                          line.account_id === a.account_id ? "opacity-100" : "opacity-0"
-                                        )} />
-                                        {a.account_code} - {a.account_name}
-                                      </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                </Command>
-                              </PopoverContent>
-                            </Popover>
+  <PopoverTrigger asChild>
+    <Button className="w-full justify-between bg-indigo-50 border-indigo-300 text-black h-8 sm:h-9 text-xs sm:text-sm px-2 border border-purple-500">
+      {line.account_id
+        ? `${accounts.find(a => a.account_id === line.account_id)?.account_name}`
+        : 'Select Credit Account'}
+
+      <ChevronsUpDown className="h-3 w-3 sm:h-4 sm:w-4 opacity-60 ml-1" />
+    </Button>
+  </PopoverTrigger>
+
+  <PopoverContent className="bg-white w-[250px] p-0">
+    <Command>
+
+      {/* Search Input */}
+      <CommandInput
+        placeholder="Search account..."
+        className="h-9 text-sm"
+      />
+
+      <CommandGroup className="max-h-[250px] overflow-auto">
+        {accounts.map(a => (
+          <CommandItem
+            key={a.account_id}
+            value={`${a.account_code} ${a.account_name}`}
+            onSelect={() => updateLine(index, 'account_id', a.account_id)}
+            className="text-xs sm:text-sm"
+          >
+            <Check
+              className={cn(
+                "mr-2 h-3 w-3 sm:h-4 sm:w-4 text-green-500",
+                line.account_id === a.account_id
+                  ? "opacity-100"
+                  : "opacity-0"
+              )}
+            />
+
+            {a.account_code} - {a.account_name}
+          </CommandItem>
+        ))}
+      </CommandGroup>
+
+    </Command>
+  </PopoverContent>
+</Popover>
                           </TableCell>
 
                          <TableCell className="py-1 px-1 sm:px-2">
@@ -1329,9 +1345,9 @@ const CRVPrintView: React.FC<CRVPrintViewProps> = ({ entry, onClose, companyData
   }, [entry.branch_id]);
 
 
-    const getLogoSource = () => {
-    return companyData?.image ;
-  };
+  //   const getLogoSource = () => {
+  //   return companyData?.image ;
+  // };
   const getAccountInfo = (accountId: number) => {
     const account = masterData.accounts.find(a => a.account_id === accountId);
     return {
@@ -1442,13 +1458,12 @@ const CRVPrintView: React.FC<CRVPrintViewProps> = ({ entry, onClose, companyData
           .signature-item { text-align: center; width: 30%;font-size: 12px; }
           .signature-line { border-top: 0.8px solid #000; margin-bottom: 5px; width: 80%; }
           
-          .voucher-header {
-        display: flex;
-        justify-content: start;
-        align-items: center;
-        margin-bottom: 20px;
-        position: relative;
-      }
+         .voucher-header {
+  text-align: center;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #000;
+  padding-bottom: 10px;
+}
          .logo-section {
             display: flex;
             align-items: start;
@@ -1526,17 +1541,43 @@ const CRVPrintView: React.FC<CRVPrintViewProps> = ({ entry, onClose, companyData
            ) : (
              <div ref={componentRef}>
                {/* Updated Voucher Header with logo in top left */}
-               <div className="voucher-header">
-                 <div className="logo-section">
-                   <img
-                     src={getLogoSource()} // Change this line
-                     alt={companyData?.company_name || "Company Logo"} // Change this line
-                     className="logo"
-                   />
-                 </div>
-                 <div className="title-section">
-                   <h1 className="text-xl font-bold uppercase">Cash Receipt Voucher</h1>
-                 </div>
+<div className="voucher-header" style={{ 
+  textAlign: 'center', 
+  marginBottom: '20px', 
+  borderBottom: '2px solid #000', 
+  paddingBottom: '15px' 
+}}>
+  {/* Company Name */}
+  {companyData?.company_name && (
+    <h2 style={{ 
+      margin: '0 0 8px 0', 
+      fontSize: '20px', 
+      fontWeight: 'bold', 
+      textTransform: 'uppercase' 
+    }}>
+      {companyData.company_name}
+    </h2>
+  )}
+  
+  {/* Company Address */}
+  {companyData?.address && (
+    <div style={{ 
+      fontSize: '12px', 
+      margin: '5px 0',
+      lineHeight: '1.4'
+    }}>
+      {companyData.address}
+    </div>
+  )}
+  
+                 <h1 style={{ 
+    margin: '15px 0 5px 0', 
+    fontSize: '18px', 
+    fontWeight: 'bold', 
+    textTransform: 'uppercase',
+  }}>
+    Cash Receipt Voucher
+  </h1>
                  {/* <div className="details-section">
                    <div className="text-sm">
                      <div><strong>Reference: </strong> {entry.reference_number || 'N/A'}</div>

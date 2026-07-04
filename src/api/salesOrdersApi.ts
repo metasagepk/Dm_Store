@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/sales-orders";
-const GET_CUSTOMERS_API_URL = "http://84.16.235.111:2149/api/getcustomers";
+const API_URL = "http://84.16.235.111:2161/api/sales-orders";
+const GET_CUSTOMERS_API_URL = "http://84.16.235.111:2161/api/getcustomers";
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -9,7 +9,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -23,7 +23,7 @@ const handleApiError = (error: any) => {
 export const getSOs = async () => {
   try {
     const res = await axios.post(API_URL, { operation: 1 });
-    return res.data ;
+    return res.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -39,7 +39,13 @@ export const createSO = async (
   tax: number,
   total_amount: number,
   created_by: number,
-  items: { item_id: number; quantity: number; unit_price: number; discount: number; tax: number }[]
+  items: {
+    item_id: number;
+    quantity: number;
+    unit_price: number;
+    discount: number;
+    tax: number;
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -57,14 +63,31 @@ export const createSO = async (
     });
 
     // Backend expected: { success: true, so_id: 123, message: "SO created successfully" }
-    return res.data.data ;
+    return res.data.data;
   } catch (error) {
     handleApiError(error);
   }
 };
 //  Update SO (operation = 3)
 export const updateSO = async (
-so_id: number, customer_id: number, order_date: Date, delivery_date: Date, shipping_address: string, payment_term: string, discount: number, tax: number, total_amount: number, created_by: number, items: { item_id: number; quantity: number; unit_price: number; discount: number; tax: number; }[]) => {
+  so_id: number,
+  customer_id: number,
+  order_date: Date,
+  delivery_date: Date,
+  shipping_address: string,
+  payment_term: string,
+  discount: number,
+  tax: number,
+  total_amount: number,
+  created_by: number,
+  items: {
+    item_id: number;
+    quantity: number;
+    unit_price: number;
+    discount: number;
+    tax: number;
+  }[],
+) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 3,

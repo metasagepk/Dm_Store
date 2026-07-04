@@ -2,14 +2,19 @@
 import axios from "axios";
 
 // API URLs for different endpoints
-const UOM_API_URL = "http://84.16.235.111:2149/api/uom";
-const DEPARTMENT_API_URL = "http://84.16.235.111:2149/api/departments";
+const UOM_API_URL = "http://84.16.235.111:2161/api/uom";
+const DEPARTMENT_API_URL = "http://84.16.235.111:2161/api/departments";
 
 const getModuleId = (): number | null => {
-  const branchId = sessionStorage.getItem('selectedBranchId');
+  const branchId = sessionStorage.getItem("selectedBranchId");
   console.log("Raw selectedBranchId from sessionStorage:", branchId);
-  
-  if (branchId && branchId !== 'N/A' && branchId !== 'null' && branchId !== 'undefined') {
+
+  if (
+    branchId &&
+    branchId !== "N/A" &&
+    branchId !== "null" &&
+    branchId !== "undefined"
+  ) {
     const parsedId = parseInt(branchId, 10);
     if (!isNaN(parsedId)) {
       console.log("Parsed module_id:", parsedId);
@@ -26,7 +31,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -43,11 +48,11 @@ const handleApiError = (error: any) => {
 export const getUOM = async () => {
   const module_id = getModuleId();
   console.log("Fetching UOMs with module_id:", module_id);
-  
+
   try {
-    const res = await axios.post(UOM_API_URL, { 
+    const res = await axios.post(UOM_API_URL, {
       operation: 1,
-      module_id: module_id 
+      module_id: module_id,
     });
     console.log("UOM API Response:", res.data);
     return res.data;
@@ -64,7 +69,7 @@ export const addUOM = async (uom_name: string) => {
     const res = await axios.post(UOM_API_URL, {
       operation: 2,
       uom_name,
-      module_id: module_id
+      module_id: module_id,
     });
     return res.data;
   } catch (error) {
@@ -80,7 +85,7 @@ export const updateUOM = async (uom_id: number, uom_name: string) => {
       operation: 3,
       uom_id,
       uom_name,
-      module_id: module_id
+      module_id: module_id,
     });
     return res.data;
   } catch (error) {
@@ -95,7 +100,7 @@ export const deleteUOM = async (uom_id: number) => {
     const res = await axios.post(UOM_API_URL, {
       operation: 4,
       uom_id,
-      module_id: module_id
+      module_id: module_id,
     });
     return res.data;
   } catch (error) {
@@ -109,9 +114,9 @@ export const deleteUOM = async (uom_id: number) => {
 export const getDepartments = async () => {
   const module_id = getModuleId();
   try {
-    const res = await axios.post(DEPARTMENT_API_URL, { 
+    const res = await axios.post(DEPARTMENT_API_URL, {
       operation: 1,
-      module_id: module_id 
+      module_id: module_id,
     });
     return res.data;
   } catch (error) {
@@ -123,37 +128,37 @@ export const getDepartments = async () => {
 export const addDepartment = async (
   dep_name: string,
   branch_id: number,
-  company_id: number
+  company_id: number,
 ) => {
   const module_id = getModuleId();
-  
+
   // Validate required fields
-  if (!dep_name || dep_name.trim() === '') {
+  if (!dep_name || dep_name.trim() === "") {
     throw new Error("Department name is required");
   }
-  
+
   if (!branch_id || branch_id === 0) {
     throw new Error("Branch ID is required");
   }
-  
+
   if (!company_id || company_id === 0) {
     throw new Error("Company ID is required");
   }
-  
+
   if (!module_id) {
     throw new Error("Module ID is required");
   }
-  
+
   const payload = {
     operation: 2,
     dep_name: dep_name.trim(),
     branch_id: branch_id,
     company_id: company_id,
-    module_id: module_id
+    module_id: module_id,
   };
-  
+
   console.log("Sending add department payload:", payload);
-  
+
   try {
     const res = await axios.post(DEPARTMENT_API_URL, payload);
     console.log("Add department response:", res.data);
@@ -169,42 +174,42 @@ export const updateDepartment = async (
   dep_id: number,
   dep_name: string,
   branch_id: number,
-  company_id: number
+  company_id: number,
 ) => {
   const module_id = getModuleId();
-  
+
   // Validate required fields
   if (!dep_id) {
     throw new Error("Department ID is required for update");
   }
-  
-  if (!dep_name || dep_name.trim() === '') {
+
+  if (!dep_name || dep_name.trim() === "") {
     throw new Error("Department name is required");
   }
-  
+
   if (!branch_id || branch_id === 0) {
     throw new Error("Branch ID is required");
   }
-  
+
   if (!company_id || company_id === 0) {
     throw new Error("Company ID is required");
   }
-  
+
   if (!module_id) {
     throw new Error("Module ID is required");
   }
-  
+
   const payload = {
     operation: 3,
     dep_id: dep_id,
     dep_name: dep_name.trim(),
     branch_id: branch_id,
     company_id: company_id,
-    module_id: module_id
+    module_id: module_id,
   };
-  
+
   console.log("Sending update department payload:", payload);
-  
+
   try {
     const res = await axios.post(DEPARTMENT_API_URL, payload);
     console.log("Update department response:", res.data);
@@ -218,23 +223,23 @@ export const updateDepartment = async (
 // 4️⃣ Delete department
 export const deleteDepartment = async (dep_id: number) => {
   const module_id = getModuleId();
-  
+
   if (!dep_id) {
     throw new Error("Department ID is required for deletion");
   }
-  
+
   if (!module_id) {
     throw new Error("Module ID is required");
   }
-  
+
   const payload = {
     operation: 4,
     dep_id: dep_id,
-    module_id: module_id
+    module_id: module_id,
   };
-  
+
   console.log("Sending delete department payload:", payload);
-  
+
   try {
     const res = await axios.post(DEPARTMENT_API_URL, payload);
     console.log("Delete department response:", res.data);

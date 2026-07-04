@@ -1,15 +1,43 @@
-import React, { useEffect, useState, useMemo } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Textarea } from '@/components/ui/textarea';
-import { Plus, Edit, Trash2, Search, Package, ChevronsUpDown, Check, X, Filter } from 'lucide-react';
-import { getVendors, addVendor, updateVendor, deleteVendor } from '@/api/vendorsApi';
-import { getAccounts } from '@/api/getAccountsApi';
+import React, { useEffect, useState, useMemo } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Search,
+  Package,
+  ChevronsUpDown,
+  Check,
+  X,
+  Filter,
+} from "lucide-react";
+import {
+  getVendors,
+  addVendor,
+  updateVendor,
+  deleteVendor,
+} from "@/api/vendorsApi";
+import { getAccounts } from "@/api/getAccountsApi";
 import {
   Popover,
   PopoverContent,
@@ -23,15 +51,15 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { toast } from '@/hooks/use-toast';
+import { toast } from "@/hooks/use-toast";
 
 // --- API Constant ---
-const VENDOR_STATUS_API_URL = 'http://84.16.235.111:2149/api/vendor-status';
+const VENDOR_STATUS_API_URL = "http://84.16.235.111:2161/api/vendor-status";
 
 // --- Status Options ---
 const VENDOR_STATUSES = {
-  APPROVED: 'APPROVED',
-  CREATED: 'CREATED',
+  APPROVED: "APPROVED",
+  CREATED: "CREATED",
 };
 
 interface Vendor {
@@ -47,12 +75,15 @@ interface Vendor {
 }
 
 // --- Status Update API function ---
-const updateVendorStatus = async (vendorId: number, operation: number): Promise<void> => {
+const updateVendorStatus = async (
+  vendorId: number,
+  operation: number,
+): Promise<void> => {
   try {
     const response = await fetch(VENDOR_STATUS_API_URL, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         operation: operation,
@@ -62,10 +93,14 @@ const updateVendorStatus = async (vendorId: number, operation: number): Promise<
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(`Failed to update vendor status (Op ${operation}): ${response.statusText} - ${errorData.message || ''}`);
+      throw new Error(
+        `Failed to update vendor status (Op ${operation}): ${response.statusText} - ${errorData.message || ""}`,
+      );
     }
 
-    console.log(`Vendor ${vendorId} status updated successfully with operation ${operation}.`);
+    console.log(
+      `Vendor ${vendorId} status updated successfully with operation ${operation}.`,
+    );
   } catch (error) {
     console.error("Error updating vendor status:", error);
     throw error;
@@ -73,13 +108,15 @@ const updateVendorStatus = async (vendorId: number, operation: number): Promise<
 };
 
 const VendorMaster: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [showForm, setShowForm] = useState(false);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
   const [selectedForApprove, setSelectedForApprove] = useState<number[]>([]);
-  const [selectedForUnapprove, setSelectedForUnapprove] = useState<number[]>([]);
+  const [selectedForUnapprove, setSelectedForUnapprove] = useState<number[]>(
+    [],
+  );
 
   // Load Vendors
   useEffect(() => {
@@ -111,10 +148,14 @@ const VendorMaster: React.FC = () => {
       return;
     }
 
-    if (confirm(`Are you sure you want to approve ${selectedForApprove.length} selected vendor(s)?`)) {
+    if (
+      confirm(
+        `Are you sure you want to approve ${selectedForApprove.length} selected vendor(s)?`,
+      )
+    ) {
       try {
-        const approvalPromises = selectedForApprove.map(vendorId =>
-          updateVendorStatus(vendorId, 1)
+        const approvalPromises = selectedForApprove.map((vendorId) =>
+          updateVendorStatus(vendorId, 1),
         );
 
         await Promise.all(approvalPromises);
@@ -141,10 +182,14 @@ const VendorMaster: React.FC = () => {
       return;
     }
 
-    if (confirm(`Are you sure you want to unapprove ${selectedForUnapprove.length} selected vendor(s)?`)) {
+    if (
+      confirm(
+        `Are you sure you want to unapprove ${selectedForUnapprove.length} selected vendor(s)?`,
+      )
+    ) {
       try {
-        const unapprovePromises = selectedForUnapprove.map(vendorId =>
-          updateVendorStatus(vendorId, 2)
+        const unapprovePromises = selectedForUnapprove.map((vendorId) =>
+          updateVendorStatus(vendorId, 2),
         );
 
         await Promise.all(unapprovePromises);
@@ -167,37 +212,49 @@ const VendorMaster: React.FC = () => {
 
   const handleCheckboxChange = (vendorId: number, isApproved: boolean) => {
     if (isApproved) {
-      setSelectedForUnapprove(prevIds =>
+      setSelectedForUnapprove((prevIds) =>
         prevIds.includes(vendorId)
-          ? prevIds.filter(id => id !== vendorId)
-          : [...prevIds, vendorId]
+          ? prevIds.filter((id) => id !== vendorId)
+          : [...prevIds, vendorId],
       );
-      setSelectedForApprove(prevIds => prevIds.filter(id => id !== vendorId));
+      setSelectedForApprove((prevIds) =>
+        prevIds.filter((id) => id !== vendorId),
+      );
     } else {
-      setSelectedForApprove(prevIds =>
+      setSelectedForApprove((prevIds) =>
         prevIds.includes(vendorId)
-          ? prevIds.filter(id => id !== vendorId)
-          : [...prevIds, vendorId]
+          ? prevIds.filter((id) => id !== vendorId)
+          : [...prevIds, vendorId],
       );
-      setSelectedForUnapprove(prevIds => prevIds.filter(id => id !== vendorId));
+      setSelectedForUnapprove((prevIds) =>
+        prevIds.filter((id) => id !== vendorId),
+      );
     }
   };
 
   const handleSelectAllChange = (isApprovedList: boolean) => {
-    const targetVendors = filteredVendors.filter(v =>
-      v.status?.toUpperCase() === VENDOR_STATUSES.APPROVED ? isApprovedList : !isApprovedList
+    const targetVendors = filteredVendors.filter((v) =>
+      v.status?.toUpperCase() === VENDOR_STATUSES.APPROVED
+        ? isApprovedList
+        : !isApprovedList,
     );
-    const targetIds = targetVendors.map(v => v.vendor_id);
+    const targetIds = targetVendors.map((v) => v.vendor_id);
 
     if (isApprovedList) {
-      if (selectedForUnapprove.length === targetIds.length && targetIds.length > 0) {
+      if (
+        selectedForUnapprove.length === targetIds.length &&
+        targetIds.length > 0
+      ) {
         setSelectedForUnapprove([]);
       } else {
         setSelectedForUnapprove(targetIds);
       }
       setSelectedForApprove([]);
     } else {
-      if (selectedForApprove.length === targetIds.length && targetIds.length > 0) {
+      if (
+        selectedForApprove.length === targetIds.length &&
+        targetIds.length > 0
+      ) {
         setSelectedForApprove([]);
       } else {
         setSelectedForApprove(targetIds);
@@ -216,18 +273,22 @@ const VendorMaster: React.FC = () => {
     setShowForm(true);
   };
 
-  const handleSaveVendor = async (VendorData: Omit<Vendor, "vendor_id" | "status">) => {
+  const handleSaveVendor = async (
+    VendorData: Omit<Vendor, "vendor_id" | "status">,
+  ) => {
     try {
       console.log("Saving vendor data:", VendorData);
-      
+
       // Ensure account_id is a number and not null/undefined
       const payload = {
         ...VendorData,
-        account_id: VendorData.account_id ? Number(VendorData.account_id) : null
+        account_id: VendorData.account_id
+          ? Number(VendorData.account_id)
+          : null,
       };
-      
+
       console.log("Payload with numeric account_id:", payload);
-      
+
       if (editingVendor) {
         await updateVendor(
           editingVendor.vendor_id,
@@ -235,9 +296,9 @@ const VendorMaster: React.FC = () => {
           payload.phone,
           payload.email,
           payload.address,
-          payload.account_id
+          payload.account_id,
         );
-        
+
         toast({
           title: "Success",
           description: "Vendor updated successfully!",
@@ -249,24 +310,27 @@ const VendorMaster: React.FC = () => {
           payload.phone,
           payload.email,
           payload.address,
-          payload.account_id
+          payload.account_id,
         );
-        
+
         toast({
           title: "Success",
           description: "Vendor added successfully!",
           duration: 3000,
         });
       }
-      
+
       setShowForm(false);
       await loadVendors();
     } catch (error: any) {
       console.error("Error saving vendor:", error);
-      
+
       toast({
         title: "Error",
-        description: error.response?.data?.error || error.message || "Failed to save vendor",
+        description:
+          error.response?.data?.error ||
+          error.message ||
+          "Failed to save vendor",
         variant: "destructive",
         duration: 5000,
       });
@@ -277,19 +341,20 @@ const VendorMaster: React.FC = () => {
     if (confirm("Are you sure you want to delete this vendor?")) {
       try {
         await deleteVendor(vendorId);
-        
+
         toast({
           title: "Success",
           description: "Vendor deleted successfully!",
           duration: 3000,
         });
-        
+
         loadVendors();
       } catch (error: any) {
         console.error("Error deleting vendor", error);
         toast({
           title: "Error",
-          description: error.response?.data?.message || "Failed to delete vendor",
+          description:
+            error.response?.data?.message || "Failed to delete vendor",
           variant: "destructive",
         });
       }
@@ -297,34 +362,43 @@ const VendorMaster: React.FC = () => {
   };
 
   const filteredVendors = useMemo(() => {
-    return vendors
-      .filter((vendor) => {
-        const matchesSearch = vendor.vendor_name.toLowerCase().includes(searchTerm.toLowerCase());
+    return vendors.filter((vendor) => {
+      const matchesSearch = vendor.vendor_name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
 
-        if (statusFilter === 'all') {
-          return matchesSearch;
-        }
+      if (statusFilter === "all") {
+        return matchesSearch;
+      }
 
-        const vendorStatus = (vendor.status || VENDOR_STATUSES.CREATED).toUpperCase();
-        const filterStatus = statusFilter.toUpperCase();
+      const vendorStatus = (
+        vendor.status || VENDOR_STATUSES.CREATED
+      ).toUpperCase();
+      const filterStatus = statusFilter.toUpperCase();
 
-        return matchesSearch && vendorStatus === filterStatus;
-      });
+      return matchesSearch && vendorStatus === filterStatus;
+    });
   }, [vendors, searchTerm, statusFilter]);
 
   const getStatusColor = (status: string | undefined) => {
     const s = status?.toUpperCase();
     switch (s) {
-      case VENDOR_STATUSES.APPROVED: return 'bg-green-100 text-green-800 border-green-300';
+      case VENDOR_STATUSES.APPROVED:
+        return "bg-green-100 text-green-800 border-green-300";
       case VENDOR_STATUSES.CREATED:
-      default: return 'bg-yellow-100 text-yellow-800 border-yellow-300';
+      default:
+        return "bg-yellow-100 text-yellow-800 border-yellow-300";
     }
   };
 
   // Check if there are any approved vendors in filtered list
-  const hasApprovedVendors = filteredVendors.some(v => v.status?.toUpperCase() === VENDOR_STATUSES.APPROVED);
+  const hasApprovedVendors = filteredVendors.some(
+    (v) => v.status?.toUpperCase() === VENDOR_STATUSES.APPROVED,
+  );
   // Check if there are any created vendors in filtered list
-  const hasCreatedVendors = filteredVendors.some(v => v.status?.toUpperCase() === VENDOR_STATUSES.CREATED);
+  const hasCreatedVendors = filteredVendors.some(
+    (v) => v.status?.toUpperCase() === VENDOR_STATUSES.CREATED,
+  );
 
   return (
     <>
@@ -363,7 +437,7 @@ const VendorMaster: React.FC = () => {
               </Button>
             </div>
           </div>
-          
+
           <div className="flex gap-4">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
@@ -382,14 +456,18 @@ const VendorMaster: React.FC = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
-                  <SelectItem value={VENDOR_STATUSES.APPROVED}>Approved</SelectItem>
-                  <SelectItem value={VENDOR_STATUSES.CREATED}>Created (Unapproved)</SelectItem>
+                  <SelectItem value={VENDOR_STATUSES.APPROVED}>
+                    Approved
+                  </SelectItem>
+                  <SelectItem value={VENDOR_STATUSES.CREATED}>
+                    Created (Unapproved)
+                  </SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
         </CardHeader>
-        
+
         <CardContent>
           <Table>
             <TableHeader>
@@ -397,29 +475,46 @@ const VendorMaster: React.FC = () => {
                 <TableHead className="w-[50px]">
                   <Select
                     onValueChange={(value) => {
-                      if (value === 'approve') {
+                      if (value === "approve") {
                         handleSelectAllChange(false);
-                      } else if (value === 'unapprove') {
+                      } else if (value === "unapprove") {
                         handleSelectAllChange(true);
-                      } else if (value === 'none') {
+                      } else if (value === "none") {
                         setSelectedForApprove([]);
                         setSelectedForUnapprove([]);
                       }
                     }}
-                    value={(selectedForApprove.length > 0 && selectedForUnapprove.length === 0) ? 'approve' :
-                      (selectedForUnapprove.length > 0 && selectedForApprove.length === 0) ? 'unapprove' : 'none'}
+                    value={
+                      selectedForApprove.length > 0 &&
+                      selectedForUnapprove.length === 0
+                        ? "approve"
+                        : selectedForUnapprove.length > 0 &&
+                            selectedForApprove.length === 0
+                          ? "unapprove"
+                          : "none"
+                    }
                   >
                     <SelectTrigger className="w-full h-4 p-0">
-                      <SelectValue placeholder={<ChevronsUpDown className="h-4 w-4 opacity-50 mx-auto" />} />
+                      <SelectValue
+                        placeholder={
+                          <ChevronsUpDown className="h-4 w-4 opacity-50 mx-auto" />
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">None</SelectItem>
-                      {hasCreatedVendors && statusFilter !== VENDOR_STATUSES.APPROVED && (
-                        <SelectItem value="approve">Select All for Approve</SelectItem>
-                      )}
-                      {hasApprovedVendors && statusFilter !== VENDOR_STATUSES.CREATED && (
-                        <SelectItem value="unapprove">Select All for Unapprove</SelectItem>
-                      )}
+                      {hasCreatedVendors &&
+                        statusFilter !== VENDOR_STATUSES.APPROVED && (
+                          <SelectItem value="approve">
+                            Select All for Approve
+                          </SelectItem>
+                        )}
+                      {hasApprovedVendors &&
+                        statusFilter !== VENDOR_STATUSES.CREATED && (
+                          <SelectItem value="unapprove">
+                            Select All for Unapprove
+                          </SelectItem>
+                        )}
                     </SelectContent>
                   </Select>
                 </TableHead>
@@ -434,17 +529,28 @@ const VendorMaster: React.FC = () => {
             </TableHeader>
             <TableBody>
               {filteredVendors.map((vendor) => {
-                const isApproved = vendor.status?.toUpperCase() === VENDOR_STATUSES.APPROVED;
-                const isSelectedForApprove = selectedForApprove.includes(vendor.vendor_id);
-                const isSelectedForUnapprove = selectedForUnapprove.includes(vendor.vendor_id);
+                const isApproved =
+                  vendor.status?.toUpperCase() === VENDOR_STATUSES.APPROVED;
+                const isSelectedForApprove = selectedForApprove.includes(
+                  vendor.vendor_id,
+                );
+                const isSelectedForUnapprove = selectedForUnapprove.includes(
+                  vendor.vendor_id,
+                );
 
                 return (
                   <TableRow key={vendor.vendor_id}>
                     <TableCell>
                       <Input
                         type="checkbox"
-                        checked={isApproved ? isSelectedForUnapprove : isSelectedForApprove}
-                        onChange={() => handleCheckboxChange(vendor.vendor_id, isApproved)}
+                        checked={
+                          isApproved
+                            ? isSelectedForUnapprove
+                            : isSelectedForApprove
+                        }
+                        onChange={() =>
+                          handleCheckboxChange(vendor.vendor_id, isApproved)
+                        }
                         className="h-4 w-4 cursor-pointer"
                         disabled={
                           (isApproved && selectedForApprove.length > 0) ||
@@ -452,15 +558,22 @@ const VendorMaster: React.FC = () => {
                         }
                       />
                     </TableCell>
-                    <TableCell className="font-medium">{vendor.vendor_name}</TableCell>
-                    <TableCell>{vendor.account_name
-                      ? `${vendor.account_name}-${vendor.account_code}`
-                      : "-"}</TableCell>
+                    <TableCell className="font-medium">
+                      {vendor.vendor_name}
+                    </TableCell>
+                    <TableCell>
+                      {vendor.account_name
+                        ? `${vendor.account_name}-${vendor.account_code}`
+                        : "-"}
+                    </TableCell>
                     <TableCell>{vendor.phone}</TableCell>
                     <TableCell>{vendor.email}</TableCell>
                     <TableCell>{vendor.address}</TableCell>
                     <TableCell>
-                      <Badge className={getStatusColor(vendor.status)} variant="outline">
+                      <Badge
+                        className={getStatusColor(vendor.status)}
+                        variant="outline"
+                      >
                         {vendor.status || VENDOR_STATUSES.CREATED}
                       </Badge>
                     </TableCell>
@@ -480,16 +593,17 @@ const VendorMaster: React.FC = () => {
                               size="sm"
                               variant="outline"
                               className="text-red-600 hover:text-red-700"
-                              onClick={() => handleDeleteVendor(vendor.vendor_id)}
+                              onClick={() =>
+                                handleDeleteVendor(vendor.vendor_id)
+                              }
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
                           </>
                         )}
-                        {isApproved && (
+                        {isApproved &&
                           // <span className="text-xs text-gray-500">No actions</span>
-                          null
-                        )}
+                          null}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -497,7 +611,10 @@ const VendorMaster: React.FC = () => {
               })}
               {filteredVendors.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8 text-gray-500">
+                  <TableCell
+                    colSpan={8}
+                    className="text-center py-8 text-gray-500"
+                  >
                     No vendors found
                   </TableCell>
                 </TableRow>
@@ -508,7 +625,11 @@ const VendorMaster: React.FC = () => {
       </Card>
 
       {showForm && (
-        <VendorForm vendor={editingVendor} onClose={() => setShowForm(false)} onSave={handleSaveVendor} />
+        <VendorForm
+          vendor={editingVendor}
+          onClose={() => setShowForm(false)}
+          onSave={handleSaveVendor}
+        />
       )}
     </>
   );
@@ -549,7 +670,7 @@ const VendorForm: React.FC<{
         setLoading(false);
       }
     };
-    
+
     fetchAccounts();
   }, []);
 
@@ -566,7 +687,7 @@ const VendorForm: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validation
     if (!vendor_name.trim()) {
       toast({
@@ -576,7 +697,7 @@ const VendorForm: React.FC<{
       });
       return;
     }
-    
+
     if (!phone.trim()) {
       toast({
         title: "Error",
@@ -585,7 +706,7 @@ const VendorForm: React.FC<{
       });
       return;
     }
-    
+
     if (!email.trim()) {
       toast({
         title: "Error",
@@ -594,7 +715,7 @@ const VendorForm: React.FC<{
       });
       return;
     }
-    
+
     if (!address.trim()) {
       toast({
         title: "Error",
@@ -603,7 +724,7 @@ const VendorForm: React.FC<{
       });
       return;
     }
-    
+
     if (!account_id) {
       toast({
         title: "Error",
@@ -614,19 +735,18 @@ const VendorForm: React.FC<{
     }
 
     setSaving(true);
-    
+
     try {
       const vendorData = {
         vendor_name: vendor_name.trim(),
         phone: phone.trim(),
         email: email.trim(),
         address: address.trim(),
-        account_id: Number(account_id)
+        account_id: Number(account_id),
       };
-      
+
       console.log("Submitting vendor data:", vendorData);
       await onSave(vendorData);
-      
     } catch (error) {
       console.error("Error in handleSubmit:", error);
     } finally {
@@ -643,7 +763,9 @@ const VendorForm: React.FC<{
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="flex space-x-4">
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-0">Vendor Name *</span>
+              <span className="text-sm font-medium text-gray-700 mb-0">
+                Vendor Name *
+              </span>
               <Input
                 value={vendor_name}
                 onChange={(e) => setVendorName(e.target.value)}
@@ -654,34 +776,39 @@ const VendorForm: React.FC<{
               />
             </div>
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-0">Account *</span>
+              <span className="text-sm font-medium text-gray-700 mb-0">
+                Account *
+              </span>
               <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    role="combobox" 
+                  <Button
+                    type="button"
+                    variant="outline"
+                    role="combobox"
                     className="w-full justify-between"
                     disabled={loading || saving}
                   >
-                    {loading ? (
-                      "Loading accounts..."
-                    ) : account_id ? (
-                      (() => {
-                        const selectedAccount = accounts.find((a) => a.account_id === account_id);
-                        return selectedAccount 
-                          ? `${selectedAccount.account_name} (${selectedAccount.account_code})`
-                          : "Select Account";
-                      })()
-                    ) : (
-                      "Select Account"
-                    )}
+                    {loading
+                      ? "Loading accounts..."
+                      : account_id
+                        ? (() => {
+                            const selectedAccount = accounts.find(
+                              (a) => a.account_id === account_id,
+                            );
+                            return selectedAccount
+                              ? `${selectedAccount.account_name} (${selectedAccount.account_code})`
+                              : "Select Account";
+                          })()
+                        : "Select Account"}
                     <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="max-h-[300px] overflow-auto w-[300px]">
                   <Command>
-                    <CommandInput placeholder="Search accounts..." className="text-black" />
+                    <CommandInput
+                      placeholder="Search accounts..."
+                      className="text-black"
+                    />
                     <CommandEmpty>No account found.</CommandEmpty>
                     <CommandGroup>
                       {accounts.length === 0 ? (
@@ -701,7 +828,9 @@ const VendorForm: React.FC<{
                             <Check
                               className={cn(
                                 "mr-2 h-4 w-4",
-                                account_id === acc.account_id ? "opacity-100" : "opacity-0"
+                                account_id === acc.account_id
+                                  ? "opacity-100"
+                                  : "opacity-0",
                               )}
                             />
                             {acc.account_name} ({acc.account_code})
@@ -714,10 +843,12 @@ const VendorForm: React.FC<{
               </Popover>
             </div>
           </div>
-          
+
           <div className="flex space-x-4">
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-0">Phone *</span>
+              <span className="text-sm font-medium text-gray-700 mb-0">
+                Phone *
+              </span>
               <Input
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -728,7 +859,9 @@ const VendorForm: React.FC<{
               />
             </div>
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-0">Email *</span>
+              <span className="text-sm font-medium text-gray-700 mb-0">
+                Email *
+              </span>
               <Input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -740,10 +873,12 @@ const VendorForm: React.FC<{
               />
             </div>
           </div>
-          
+
           <div className="flex space-x-4">
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-0">Address *</span>
+              <span className="text-sm font-medium text-gray-700 mb-0">
+                Address *
+              </span>
               <Textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
@@ -756,16 +891,16 @@ const VendorForm: React.FC<{
           </div>
 
           <div className="flex gap-2 justify-end">
-            <Button 
-              type="button" 
-              variant="outline" 
+            <Button
+              type="button"
+              variant="outline"
               onClick={onClose}
               disabled={saving}
             >
               Cancel
             </Button>
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white"
               disabled={loading || saving}
             >
@@ -774,8 +909,10 @@ const VendorForm: React.FC<{
                   <span className="mr-2">Saving...</span>
                   <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
                 </>
+              ) : vendor ? (
+                "Update"
               ) : (
-                vendor ? "Update" : "Save"
+                "Save"
               )}
             </Button>
           </div>

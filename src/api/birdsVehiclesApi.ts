@@ -1,9 +1,9 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/birds-vehicles";
+const API_URL = "http://84.16.235.111:2161/api/birds-vehicles";
 
 const getModuleId = (): string => {
-  return sessionStorage.getItem('selectedBranchId') || '2'; 
+  return sessionStorage.getItem("selectedBranchId") || "2";
 };
 import { getCurrentUserId } from "@/components/security/LoginPage";
 const user_id = getCurrentUserId();
@@ -13,7 +13,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -34,7 +34,7 @@ const handleApiError = (error: any) => {
 export const getbirdsVehicles = async () => {
   try {
     const res = await axios.post(API_URL, {
-      operation: 1
+      operation: 1,
     });
     return res.data;
   } catch (error) {
@@ -42,17 +42,13 @@ export const getbirdsVehicles = async () => {
   }
 };
 
-
 // Add new vehicle (Operation 2)
-export const addbirdsVehicle = async (
-  vehicle_name: string
-  
-) => {
+export const addbirdsVehicle = async (vehicle_name: string) => {
   try {
     const payload: any = {
       operation: 2,
       vehicle_name,
-      created_by:user_id
+      created_by: user_id,
     };
     const res = await axios.post(API_URL, payload);
     return res.data;
@@ -64,16 +60,14 @@ export const addbirdsVehicle = async (
 // Update existing vehicle (Operation 3)
 export const updateVehicle = async (
   vehicle_id: number,
-  vehicle_name: string
+  vehicle_name: string,
 ) => {
   try {
     const payload: any = {
       operation: 3,
       vehicle_id,
-      vehicle_name
+      vehicle_name,
     };
-
-  
 
     const res = await axios.post(API_URL, payload);
     return res.data;

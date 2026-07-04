@@ -1,15 +1,15 @@
 // src/api/companyApi.ts
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/company";
+const API_URL = "http://84.16.235.111:2161/api/company";
 
 /**
  * Retrieves the 'module_id' (which corresponds to 'selectedBranchId') from sessionStorage.
  * @returns {number | null} The selected branch ID as number or null if not found.
  */
 const getModuleId = (): number | null => {
-  const branchId = sessionStorage.getItem('selectedBranchId');
-  if (branchId && branchId !== 'N/A') {
+  const branchId = sessionStorage.getItem("selectedBranchId");
+  if (branchId && branchId !== "N/A") {
     return parseInt(branchId, 10);
   }
   return null;
@@ -21,13 +21,14 @@ const handleApiError = (error: any) => {
       console.error("API error response:", error.response.data);
       console.error("API error status:", error.response.status);
       console.error("API error headers:", error.response.headers);
-      
+
       // Log the full error details
-      const errorMessage = error.response.data?.message || 
-                          error.response.data?.error || 
-                          JSON.stringify(error.response.data) ||
-                          `API Error: ${error.response.status}`;
-      
+      const errorMessage =
+        error.response.data?.message ||
+        error.response.data?.error ||
+        JSON.stringify(error.response.data) ||
+        `API Error: ${error.response.status}`;
+
       throw new Error(errorMessage);
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -41,9 +42,9 @@ const handleApiError = (error: any) => {
 // Get all companies
 export const getCompanies = async () => {
   try {
-    const res = await axios.post(API_URL, { 
+    const res = await axios.post(API_URL, {
       operation: 1,
-      module_id: getModuleId()
+      module_id: getModuleId(),
     });
     return res.data;
   } catch (error) {
@@ -61,9 +62,9 @@ export const addCompany = async (
   image?: string,
 ) => {
   const module_id = getModuleId();
-  
+
   // Validate required fields
-  if (!name || name.trim() === '') {
+  if (!name || name.trim() === "") {
     throw new Error("Company name is required");
   }
 
@@ -96,14 +97,14 @@ export const addCompany = async (
 };
 
 // Update company
-export const updateCompany = async ( 
+export const updateCompany = async (
   id: number,
   name: string,
   registration_number: string,
   address: string,
   phone: string,
   email: string,
-  image?: string
+  image?: string,
 ) => {
   const module_id = getModuleId();
 
@@ -111,8 +112,8 @@ export const updateCompany = async (
   if (!id) {
     throw new Error("Company ID is required for update");
   }
-  
-  if (!name || name.trim() === '') {
+
+  if (!name || name.trim() === "") {
     throw new Error("Company name is required");
   }
 

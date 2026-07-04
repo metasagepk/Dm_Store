@@ -1,19 +1,19 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/updateItemRate";
+const API_URL = "http://84.16.235.111:2161/api/updateItemRate";
 
 const getModuleId = (): string => {
-  return sessionStorage.getItem('selectedBranchId') || 'N/A';
+  return sessionStorage.getItem("selectedBranchId") || "N/A";
 };
 
-const module_id = getModuleId(); 
+const module_id = getModuleId();
 
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -27,7 +27,10 @@ const handleApiError = (error: any) => {
 // Get all companies
 export const getAllItems = async () => {
   try {
-    const res = await axios.post(API_URL, { operation: 1, module_id: module_id });
+    const res = await axios.post(API_URL, {
+      operation: 1,
+      module_id: module_id,
+    });
     return res.data;
   } catch (error) {
     handleApiError(error);
@@ -39,14 +42,16 @@ export const updateItemRates = async (
   item_ids: number[],
   categories: number[],
   rates: number[],
-  discounts: number[]
+  discounts: number[],
 ) => {
   try {
     // Validate array lengths
-    if (rate_ids.length !== item_ids.length || 
-        rate_ids.length !== categories.length || 
-        rate_ids.length !== rates.length ||
-        rate_ids.length !== discounts.length) {
+    if (
+      rate_ids.length !== item_ids.length ||
+      rate_ids.length !== categories.length ||
+      rate_ids.length !== rates.length ||
+      rate_ids.length !== discounts.length
+    ) {
       throw new Error("All input arrays must have the same length");
     }
 
@@ -58,7 +63,7 @@ export const updateItemRates = async (
       categories,
       rates,
       discounts,
-      module_id: module_id
+      module_id: module_id,
     };
 
     // Send the request to the API

@@ -22,11 +22,19 @@ import {
   CommandItem,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { Package, ChevronsUpDown, Check, Search, Printer, Scale, DollarSign } from "lucide-react";
+import {
+  Package,
+  ChevronsUpDown,
+  Check,
+  Search,
+  Printer,
+  Scale,
+  DollarSign,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getFlockByBranch } from "@/api/flockApi";
 import { getBranches } from "@/api/branchApi";
-import AhmadPoultryLogo from '@/assets/AhmadPoultryLogo.png';
+import AhmadPoultryLogo from "@/assets/AhmadPoultryLogo.png";
 
 interface FormLedgerData {
   rate: any;
@@ -89,8 +97,11 @@ const FarmReports = () => {
   const [branchOpen, setBranchOpen] = useState(false);
 
   const [formLedgerData, setFormLedgerData] = useState<FormLedgerData[]>([]);
-  const [formLedgerCategoryData, setFormLedgerCategoryData] = useState<FormLedgerCategoryData[]>([]);
-  const [formLedgerSummary, setFormLedgerSummary] = useState<FormLedgerSummaryData | null>(null);
+  const [formLedgerCategoryData, setFormLedgerCategoryData] = useState<
+    FormLedgerCategoryData[]
+  >([]);
+  const [formLedgerSummary, setFormLedgerSummary] =
+    useState<FormLedgerSummaryData | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [categoryLoading, setCategoryLoading] = useState<boolean>(false);
   const [summaryLoading, setSummaryLoading] = useState<boolean>(false);
@@ -103,20 +114,23 @@ const FarmReports = () => {
   // Fetch form ledger data
   const fetchFormLedgerData = async (branchId: number, flockId: number) => {
     if (!branchId || !flockId) return;
-    
+
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("http://84.16.235.111:2149/api/form-ledger", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "http://84.16.235.111:2161/api/form-ledger",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            branch_id: branchId,
+            flock_id: flockId,
+          }),
         },
-        body: JSON.stringify({
-          branch_id: branchId,
-          flock_id: flockId
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -134,22 +148,28 @@ const FarmReports = () => {
   };
 
   // Fetch form ledger category-wise data
-  const fetchFormLedgerCategoryData = async (branchId: number, flockId: number) => {
+  const fetchFormLedgerCategoryData = async (
+    branchId: number,
+    flockId: number,
+  ) => {
     if (!branchId || !flockId) return;
-    
+
     setCategoryLoading(true);
     setCategoryError("");
     try {
-      const response = await fetch("http://84.16.235.111:2149/api/form-ledger-category-wise", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "http://84.16.235.111:2161/api/form-ledger-category-wise",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            branch_id: branchId,
+            flock_id: flockId,
+          }),
         },
-        body: JSON.stringify({
-          branch_id: branchId,
-          flock_id: flockId
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -169,20 +189,23 @@ const FarmReports = () => {
   // Fetch form ledger summary data
   const fetchFormLedgerSummary = async (branchId: number, flockId: number) => {
     if (!branchId || !flockId) return;
-    
+
     setSummaryLoading(true);
     setSummaryError("");
     try {
-      const response = await fetch("http://84.16.235.111:2149/api/form-ledger-summary", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        "http://84.16.235.111:2161/api/form-ledger-summary",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            branch_id: branchId,
+            flock_id: flockId,
+          }),
         },
-        body: JSON.stringify({
-          branch_id: branchId,
-          flock_id: flockId
-        }),
-      });
+      );
 
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -205,17 +228,17 @@ const FarmReports = () => {
     await Promise.all([
       fetchFormLedgerData(branchId, flockId),
       fetchFormLedgerCategoryData(branchId, flockId),
-      fetchFormLedgerSummary(branchId, flockId)
+      fetchFormLedgerSummary(branchId, flockId),
     ]);
   };
 
   const formatNumber = (value: number | undefined | null) => {
-    if (value === undefined || value === null || value === 0) return '-';
-    return value.toLocaleString('en-IN');
+    if (value === undefined || value === null || value === 0) return "-";
+    return value.toLocaleString("en-IN");
   };
 
   const formatCategoryValue = (value: string) => {
-    if (value === '0' || value === '0.00' || value === '0.000') return '-';
+    if (value === "0" || value === "0.00" || value === "0.000") return "-";
     return value;
   };
 
@@ -225,20 +248,20 @@ const FarmReports = () => {
     const printContent = printRef.current.innerHTML;
     const originalContent = document.body.innerHTML;
 
-    const printWindow = window.open('', '_blank');
+    const printWindow = window.open("", "_blank");
     if (!printWindow) return;
 
-    const currentBranch = branches.find(br => br.branch_id === branch_id);
-    const currentFlock = flocks.find(fl => fl.flock_id === flock_id);
+    const currentBranch = branches.find((br) => br.branch_id === branch_id);
+    const currentFlock = flocks.find((fl) => fl.flock_id === flock_id);
 
     // Define the dark grey color
-    const headerBgColor = '#8f8f8fff'; // Dark grey
+    const headerBgColor = "#8f8f8fff"; // Dark grey
 
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Farm Reports - ${currentBranch?.branch_name || 'Farm'} - ${currentFlock?.flock_name || 'Flock'}</title>
+          <title>Farm Reports - ${currentBranch?.branch_name || "Farm"} - ${currentFlock?.flock_name || "Flock"}</title>
           <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
             
@@ -613,11 +636,13 @@ const FarmReports = () => {
             </div>
 
             <div class="branch-flock-info">
-              ${currentBranch ? `<div class="branch-info"><span class="info-label">Farm:</span>${currentBranch.branch_name}</div>` : ''}
-              ${currentFlock ? `<div class="flock-info"><span class="info-label">Flock:</span>${currentFlock.flock_name}</div>` : ''}
+              ${currentBranch ? `<div class="branch-info"><span class="info-label">Farm:</span>${currentBranch.branch_name}</div>` : ""}
+              ${currentFlock ? `<div class="flock-info"><span class="info-label">Flock:</span>${currentFlock.flock_name}</div>` : ""}
             </div>
 
-            ${formLedgerSummary ? `
+            ${
+              formLedgerSummary
+                ? `
               <div class="summary-cards">
                 <div class="summary-card">
                   <div class="summary-card-title">
@@ -639,7 +664,9 @@ const FarmReports = () => {
                   <div class="summary-card-value">${formLedgerSummary.unit_cost === "0" ? "-" : formLedgerSummary.unit_cost}</div>
                 </div>
               </div>
-            ` : ''}
+            `
+                : ""
+            }
 
             <table class="print-table">
               <thead>
@@ -660,52 +687,62 @@ const FarmReports = () => {
                 </tr>
               </thead>
               <tbody>
-                ${formLedgerData.length > 0 
-                  ? formLedgerData.map((item, index) => `
+                ${
+                  formLedgerData.length > 0
+                    ? formLedgerData
+                        .map(
+                          (item, index) => `
                     <tr>
-                      <td>${new Date(item.entry_date).toLocaleDateString('en-GB')}</td>
+                      <td>${new Date(item.entry_date).toLocaleDateString("en-GB")}</td>
                       <td>
                         <span class="category-badge ${
-                          item.category === 'MEDICINE' ? 'category-medicine' :
-                          item.category === 'FEED' ? 'category-feed' :
-                          item.category === 'CHICKS' ? 'category-chicks' :
-                          item.category === 'WEIGHT' ? 'category-live-birds' : 'category-other'
+                          item.category === "MEDICINE"
+                            ? "category-medicine"
+                            : item.category === "FEED"
+                              ? "category-feed"
+                              : item.category === "CHICKS"
+                                ? "category-chicks"
+                                : item.category === "WEIGHT"
+                                  ? "category-live-birds"
+                                  : "category-other"
                         }">
-                          ${item.category || 'VOUCHER'}
+                          ${item.category || "VOUCHER"}
                         </span>
                       </td>
-                      <td>${item.item_name || '-'}</td>
-                      <td>${item.remarks || '-'}</td>
+                      <td>${item.item_name || "-"}</td>
+                      <td>${item.remarks || "-"}</td>
 <td class="text-center bold-numeric">
-  ${item.medicine === 0 ? '-' : formatNumber(item.medicine)}
+  ${item.medicine === 0 ? "-" : formatNumber(item.medicine)}
 </td>
 <td class="text-center bold-numeric">
-  ${item.feed === 0 ? '-' : formatNumber(item.feed)}
+  ${item.feed === 0 ? "-" : formatNumber(item.feed)}
 </td>
 <td class="text-center bold-numeric">
-  ${item.chicks === 0 ? '-' : formatNumber(item.chicks)}
+  ${item.chicks === 0 ? "-" : formatNumber(item.chicks)}
 </td>
 <td class="text-center bold-numeric">
-  ${item.weight === 0 ? '-' : formatNumber(item.weight)}
+  ${item.weight === 0 ? "-" : formatNumber(item.weight)}
 </td>
 <td class="text-center bold-numeric">
-  ${item.discount_amount === 0 ? '-' : formatNumber(item.discount_amount)}
+  ${item.discount_amount === 0 ? "-" : formatNumber(item.discount_amount)}
 </td>
 <td class="font-medium">
-  ${item.rate === 0 ? '-' : item.rate}
+  ${item.rate === 0 ? "-" : item.rate}
 </td>
 <td class="text-right numeric-value bold-data">
-  <strong>${item.debit === 0 ? '-' : item.debit}</strong>
+  <strong>${item.debit === 0 ? "-" : item.debit}</strong>
 </td>
 <td class="text-right numeric-value bold-data">
-  <strong>${item.credit === 0 ? '-' : item.credit}</strong>
+  <strong>${item.credit === 0 ? "-" : item.credit}</strong>
 </td>
 <td class="text-right numeric-value bold-data">
-  <strong>${item.running_balance === 0 ? '-' : item.running_balance}</strong>
+  <strong>${item.running_balance === 0 ? "-" : item.running_balance}</strong>
 </td>
                     </tr>
-                  `).join('')
-                  : `
+                  `,
+                        )
+                        .join("")
+                    : `
                     <tr>
                       <td colspan="14" class="no-data">
                         No form ledger records found for the selected farm and flock.
@@ -716,7 +753,9 @@ const FarmReports = () => {
               </tbody>
             </table>
 
-            ${formLedgerCategoryData.length > 0 ? `
+            ${
+              formLedgerCategoryData.length > 0
+                ? `
               <div class="category-summary">
                 <h3>Category-wise Summary</h3>
                 <table class="category-table">
@@ -733,16 +772,23 @@ const FarmReports = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    ${formLedgerCategoryData.map((item, index) => `
+                    ${formLedgerCategoryData
+                      .map(
+                        (item, index) => `
                       <tr>
                         <td>
                           <span class="category-badge ${
-                            item.category === 'MEDICINE' ? 'category-medicine' :
-                            item.category === 'FEED' ? 'category-feed' :
-                            item.category === 'CHICKS' ? 'category-chicks' :
-                            item.category === 'weight' ? 'category-live-birds' : 'category-other'
+                            item.category === "MEDICINE"
+                              ? "category-medicine"
+                              : item.category === "FEED"
+                                ? "category-feed"
+                                : item.category === "CHICKS"
+                                  ? "category-chicks"
+                                  : item.category === "weight"
+                                    ? "category-live-birds"
+                                    : "category-other"
                           }">
-                            ${item.category || 'OTHER'}
+                            ${item.category || "OTHER"}
                           </span>
                         </td>
                         <td class="text-center bold-numeric">${formatCategoryValue(item.medicine)}</td>
@@ -753,11 +799,15 @@ const FarmReports = () => {
                         <td class="text-right numeric-value bold-data"><strong>${item.total_credit}</strong></td>
                         <td class="text-right numeric-value bold-data"><strong>${item.running_balance}</strong></td>
                       </tr>
-                    `).join('')}
+                    `,
+                      )
+                      .join("")}
                   </tbody>
                 </table>
               </div>
-            ` : ''}
+            `
+                : ""
+            }
 
             <div class="print-footer">
               <div>Confidential - For Internal Use Only</div>
@@ -770,7 +820,7 @@ const FarmReports = () => {
 
     printWindow.document.close();
     printWindow.focus();
-    
+
     setTimeout(() => {
       printWindow.print();
       printWindow.close();
@@ -830,40 +880,39 @@ const FarmReports = () => {
     }
   }, [branch_id, flock_id]);
 
-const formatDate = (dateString: string) => {
-  try {
-    const date = new Date(dateString);
+  const formatDate = (dateString: string) => {
+    try {
+      const date = new Date(dateString);
 
-    const day = date.getDate();
-    const month = date.toLocaleString("en-US", { month: "short" });
-    const year = date.getFullYear();
+      const day = date.getDate();
+      const month = date.toLocaleString("en-US", { month: "short" });
+      const year = date.getFullYear();
 
-    return `${day} ${month}, ${year}`;
-  } catch (error) {
-    return dateString;
-  }
-};
-
+      return `${day} ${month}, ${year}`;
+    } catch (error) {
+      return dateString;
+    }
+  };
 
   const formatCurrency = (amount: string) => {
-    return `₹${parseFloat(amount).toLocaleString('en-IN', {
+    return `₹${parseFloat(amount).toLocaleString("en-IN", {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      maximumFractionDigits: 2,
     })}`;
   };
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      case 'MEDICINE':
-        return 'bg-blue-100 text-blue-800 border border-blue-300';
-      case 'FEED':
-        return 'bg-green-100 text-green-800 border border-green-300';
-      case 'CHICKS':
-        return 'bg-orange-100 text-orange-800 border border-orange-300';
-      case 'WEIGHT':
-        return 'bg-purple-100 text-purple-800 border border-purple-300';
+      case "MEDICINE":
+        return "bg-blue-100 text-blue-800 border border-blue-300";
+      case "FEED":
+        return "bg-green-100 text-green-800 border border-green-300";
+      case "CHICKS":
+        return "bg-orange-100 text-orange-800 border border-orange-300";
+      case "WEIGHT":
+        return "bg-purple-100 text-purple-800 border border-purple-300";
       default:
-        return 'bg-gray-100 text-gray-800 border border-gray-300';
+        return "bg-gray-100 text-gray-800 border border-gray-300";
     }
   };
 
@@ -875,7 +924,7 @@ const formatDate = (dateString: string) => {
             <CardTitle className="flex items-center gap-2">
               <Package className="h-5 w-5" /> Farm Reports
             </CardTitle>
-            
+
             {/* Print Button */}
             <Button
               onClick={handlePrint}
@@ -890,12 +939,14 @@ const formatDate = (dateString: string) => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* ✅ Farm Selector */}
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-2">Farm</span>
+              <span className="text-sm font-medium text-gray-700 mb-2">
+                Farm
+              </span>
               <Popover open={branchOpen} onOpenChange={setBranchOpen}>
                 <PopoverTrigger asChild>
-                  <Button 
-                    variant="outline" 
-                    role="combobox" 
+                  <Button
+                    variant="outline"
+                    role="combobox"
                     className="w-full justify-between"
                   >
                     {branch_id
@@ -927,7 +978,7 @@ const formatDate = (dateString: string) => {
                               "mr-2 h-4 w-4",
                               branch_id === br.branch_id
                                 ? "opacity-100"
-                                : "opacity-0"
+                                : "opacity-0",
                             )}
                           />
                           {br.branch_name}
@@ -941,12 +992,14 @@ const formatDate = (dateString: string) => {
 
             {/* ✅ Flock Selector */}
             <div className="flex flex-col flex-1">
-              <span className="text-sm font-medium text-gray-700 mb-2">Flock</span>
+              <span className="text-sm font-medium text-gray-700 mb-2">
+                Flock
+              </span>
               <Popover open={flockOpen} onOpenChange={setFlockOpen}>
                 <PopoverTrigger asChild>
-                  <Button 
-                    variant="outline" 
-                    role="combobox" 
+                  <Button
+                    variant="outline"
+                    role="combobox"
                     className="w-full justify-between"
                     disabled={!branch_id || flocks.length === 0}
                   >
@@ -979,7 +1032,7 @@ const formatDate = (dateString: string) => {
                               "mr-2 h-4 w-4",
                               flock_id === fl.flock_id
                                 ? "opacity-100"
-                                : "opacity-0"
+                                : "opacity-0",
                             )}
                           />
                           {fl.flock_name}
@@ -1002,9 +1055,13 @@ const formatDate = (dateString: string) => {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-blue-600 mb-2">Average Weight</p>
+                      <p className="text-sm font-medium text-blue-600 mb-2">
+                        Average Weight
+                      </p>
                       <h3 className="text-2xl font-bold text-gray-900">
-                        {formLedgerSummary.weight_avg === "0" ? "-" : formLedgerSummary.weight_avg}
+                        {formLedgerSummary.weight_avg === "0"
+                          ? "-"
+                          : formLedgerSummary.weight_avg}
                       </h3>
                     </div>
                     <div className="p-3 bg-blue-100 rounded-full">
@@ -1019,9 +1076,13 @@ const formatDate = (dateString: string) => {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-green-600 mb-2">Unit Cost</p>
+                      <p className="text-sm font-medium text-green-600 mb-2">
+                        Unit Cost
+                      </p>
                       <h3 className="text-2xl font-bold text-gray-900">
-                        {formLedgerSummary.unit_cost === "0" ? "-" : formLedgerSummary.unit_cost}
+                        {formLedgerSummary.unit_cost === "0"
+                          ? "-"
+                          : formLedgerSummary.unit_cost}
                       </h3>
                     </div>
                     <div className="p-3 bg-green-100 rounded-full">
@@ -1039,7 +1100,7 @@ const formatDate = (dateString: string) => {
           {loading && (
             <div className="text-center py-4">Loading form ledger data...</div>
           )}
-          
+
           {error && (
             <div className="text-center py-4 text-red-500">{error}</div>
           )}
@@ -1053,9 +1114,13 @@ const formatDate = (dateString: string) => {
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-medium text-blue-600 mb-2">Average Weight</p>
+                          <p className="text-sm font-medium text-blue-600 mb-2">
+                            Average Weight
+                          </p>
                           <h3 className="text-2xl font-bold text-gray-900">
-                            {formLedgerSummary.weight_avg === "0" ? "-" : formLedgerSummary.weight_avg}
+                            {formLedgerSummary.weight_avg === "0"
+                              ? "-"
+                              : formLedgerSummary.weight_avg}
                           </h3>
                         </div>
                         <div className="p-3 bg-blue-100 rounded-full">
@@ -1069,9 +1134,13 @@ const formatDate = (dateString: string) => {
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
                         <div>
-                          <p className="text-sm font-medium text-green-600 mb-2">Unit Cost</p>
+                          <p className="text-sm font-medium text-green-600 mb-2">
+                            Unit Cost
+                          </p>
                           <h3 className="text-2xl font-bold text-gray-900">
-                            {formLedgerSummary.unit_cost === "0" ? "-" : formLedgerSummary.unit_cost}
+                            {formLedgerSummary.unit_cost === "0"
+                              ? "-"
+                              : formLedgerSummary.unit_cost}
                           </h3>
                         </div>
                         <div className="p-3 bg-green-100 rounded-full">
@@ -1088,78 +1157,116 @@ const formatDate = (dateString: string) => {
                 <Table>
                   <TableHeader>
                     <TableRow className="bg-black hover:bg-black">
-                      <TableHead className="font-bold text-white bg-black">Entry Date</TableHead>
-                      <TableHead className="font-bold text-white bg-black">Category</TableHead>
-                      <TableHead className="font-bold text-white bg-black">Item Name</TableHead>
-                      <TableHead className="font-bold text-white bg-black">Line Description</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-center">Medicine</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-center">Feed</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-center">Chicks</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-center">Weight</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-center">Discount</TableHead>
-                      <TableHead className="font-bold text-white bg-black">Rate</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-right">Debit</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-right">Credit</TableHead>
-                      <TableHead className="font-bold text-white bg-black text-right">Balance</TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Entry Date
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Category
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Item Name
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Line Description
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-center">
+                        Medicine
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-center">
+                        Feed
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-center">
+                        Chicks
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-center">
+                        Weight
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-center">
+                        Discount
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black">
+                        Rate
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-right">
+                        Debit
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-right">
+                        Credit
+                      </TableHead>
+                      <TableHead className="font-bold text-white bg-black text-right">
+                        Balance
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {formLedgerData.length > 0 ? (
                       formLedgerData.map((item, index) => (
                         <TableRow key={`${item.tran_no}-${index}`}>
-                         <TableCell className="whitespace-nowrap">
-                          {formatDate(item.entry_date)}
-                        </TableCell>
+                          <TableCell className="whitespace-nowrap">
+                            {formatDate(item.entry_date)}
+                          </TableCell>
                           <TableCell>
-                            <span className={`px-2 py-1 rounded-full text-xs font-bold ${getCategoryColor(item.category)}`}>
+                            <span
+                              className={`px-2 py-1 rounded-full text-xs font-bold ${getCategoryColor(item.category)}`}
+                            >
                               {item.category}
                             </span>
                           </TableCell>
                           <TableCell>{item.item_name}</TableCell>
-                          <TableCell className="max-w-xs truncate" 
-                          title={item.remarks}>
+                          <TableCell
+                            className="max-w-xs truncate"
+                            title={item.remarks}
+                          >
                             {item.remarks}
                           </TableCell>
-<TableCell className="text-center font-mono font-bold">
-  {item.medicine == 0 ? "-" : formatNumber(item.medicine)}
-</TableCell>
+                          <TableCell className="text-center font-mono font-bold">
+                            {item.medicine == 0
+                              ? "-"
+                              : formatNumber(item.medicine)}
+                          </TableCell>
 
-<TableCell className="text-center font-mono font-bold">
-  {item.feed == 0 ? "-" : formatNumber(item.feed)}
-</TableCell>
+                          <TableCell className="text-center font-mono font-bold">
+                            {item.feed == 0 ? "-" : formatNumber(item.feed)}
+                          </TableCell>
 
-<TableCell className="text-center font-mono font-bold">
-  {item.chicks == 0 ? "-" : formatNumber(item.chicks)}
-</TableCell>
+                          <TableCell className="text-center font-mono font-bold">
+                            {item.chicks == 0 ? "-" : formatNumber(item.chicks)}
+                          </TableCell>
 
-<TableCell className="text-center font-mono font-bold">
-  {item.weight == 0 ? "-" : formatNumber(item.weight)}
-</TableCell>
+                          <TableCell className="text-center font-mono font-bold">
+                            {item.weight == 0 ? "-" : formatNumber(item.weight)}
+                          </TableCell>
 
-<TableCell className="text-center font-mono font-bold">
-  {item.discount_amount == 0 ? "-" : formatNumber(item.discount_amount)}
-</TableCell>
+                          <TableCell className="text-center font-mono font-bold">
+                            {item.discount_amount == 0
+                              ? "-"
+                              : formatNumber(item.discount_amount)}
+                          </TableCell>
 
-<TableCell className="text-right font-mono font-medium">
-  {item.rate == 0 ? "-" : item.rate}
-</TableCell>
-<TableCell className="text-right font-mono font-medium">
-  {item.debit === "0" ? "-" : item.debit}
-</TableCell>
-<TableCell className="text-right font-mono font-medium">
-  {item.credit === "0" ? "-" : item.credit}
-</TableCell>
-<TableCell className="text-right font-bold font-mono">
-  {item.running_balance === "0" ? "-" : item.running_balance}
-</TableCell>
-
+                          <TableCell className="text-right font-mono font-medium">
+                            {item.rate == 0 ? "-" : item.rate}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-medium">
+                            {item.debit === "0" ? "-" : item.debit}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-medium">
+                            {item.credit === "0" ? "-" : item.credit}
+                          </TableCell>
+                          <TableCell className="text-right font-bold font-mono">
+                            {item.running_balance === "0"
+                              ? "-"
+                              : item.running_balance}
+                          </TableCell>
                         </TableRow>
                       ))
                     ) : (
                       <TableRow>
-                        <TableCell colSpan={16} className="text-center text-gray-500 py-8">
-                          {branch_id && flock_id 
-                            ? "No form ledger records found for the selected farm and flock." 
+                        <TableCell
+                          colSpan={16}
+                          className="text-center text-gray-500 py-8"
+                        >
+                          {branch_id && flock_id
+                            ? "No form ledger records found for the selected farm and flock."
                             : "Please select a farm and flock to view form ledger data."}
                         </TableCell>
                       </TableRow>
@@ -1179,44 +1286,74 @@ const formatDate = (dateString: string) => {
                     </CardHeader>
                     <CardContent>
                       {categoryLoading && (
-                        <div className="text-center py-4">Loading category summary...</div>
+                        <div className="text-center py-4">
+                          Loading category summary...
+                        </div>
                       )}
-                      
+
                       {categoryError && (
-                        <div className="text-center py-4 text-red-500">{categoryError}</div>
+                        <div className="text-center py-4 text-red-500">
+                          {categoryError}
+                        </div>
                       )}
 
                       {!categoryLoading && !categoryError && (
                         <Table>
                           <TableHeader>
                             <TableRow className="bg-gray-900 hover:bg-gray-900">
-                              <TableHead className="font-bold text-white bg-gray-900">Farm</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900">Flock</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900">Category</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-center">Medicine</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-center">Feed</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-center">Chicks</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-center">Weight</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-right">Total Debit</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-right">Total Credit</TableHead>
-                              <TableHead className="font-bold text-white bg-gray-900 text-right">Running Balance</TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900">
+                                Farm
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900">
+                                Flock
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900">
+                                Category
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-center">
+                                Medicine
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-center">
+                                Feed
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-center">
+                                Chicks
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-center">
+                                Weight
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-right">
+                                Total Debit
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-right">
+                                Total Credit
+                              </TableHead>
+                              <TableHead className="font-bold text-white bg-gray-900 text-right">
+                                Running Balance
+                              </TableHead>
                             </TableRow>
                           </TableHeader>
                           <TableBody>
                             {formLedgerCategoryData.map((item, index) => (
                               <TableRow key={`${item.category}-${index}`}>
                                 <TableCell>
-                                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${getCategoryColor(item.category)}`}>
+                                  <span
+                                    className={`px-3 py-1 rounded-full text-sm font-bold ${getCategoryColor(item.category)}`}
+                                  >
                                     {item.branch_name}
                                   </span>
                                 </TableCell>
                                 <TableCell>
-                                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${getCategoryColor(item.category)}`}>
+                                  <span
+                                    className={`px-3 py-1 rounded-full text-sm font-bold ${getCategoryColor(item.category)}`}
+                                  >
                                     {item.flock_name}
                                   </span>
                                 </TableCell>
                                 <TableCell>
-                                  <span className={`px-3 py-1 rounded-full text-sm font-bold ${getCategoryColor(item.category)}`}>
+                                  <span
+                                    className={`px-3 py-1 rounded-full text-sm font-bold ${getCategoryColor(item.category)}`}
+                                  >
                                     {item.category}
                                   </span>
                                 </TableCell>

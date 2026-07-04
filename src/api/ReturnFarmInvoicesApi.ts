@@ -1,7 +1,7 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/so-return";
-const Items_API_URL = "http://84.16.235.111:2149/api/items";
+const API_URL = "http://84.16.235.111:2161/api/so-return";
+const Items_API_URL = "http://84.16.235.111:2161/api/items";
 
 import { getCurrentUserId } from "@/components/security/LoginPage";
 
@@ -20,8 +20,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message ||
-          `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -72,7 +71,7 @@ export const createReturnFarmInvoice = async (
     discount: number;
     tax: number;
     uom: number;
-  }[]
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -101,11 +100,6 @@ export const createReturnFarmInvoice = async (
   }
 };
 
-
-
-
-
-
 export const updateReturnFarmInvoice = async (
   sales_return_id: number,
   sales_return_no: number,
@@ -128,7 +122,7 @@ export const updateReturnFarmInvoice = async (
     discount: number;
     tax: number;
     uom: number | null;
-  }[]
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -156,22 +150,17 @@ export const updateReturnFarmInvoice = async (
   }
 };
 
-
-
-
-
-
 // 🔹 Approve Farm Invoices Return (Operation 5) - UPDATED to use sales_return_ids
 export const approveFarmInvoicesReturn = async (sales_return_ids: number[]) => {
   const module_id = getModuleId();
   const user_id = getCurrentUserId();
-  
+
   try {
     const res = await axios.post(API_URL, {
-      operation: 5,      
-      module_id,                           // current branch/module context
-      updated_by: user_id,                 // current user performing approval
-      sales_return_ids,                    // array of sales_return_ids to approve
+      operation: 5,
+      module_id, // current branch/module context
+      updated_by: user_id, // current user performing approval
+      sales_return_ids, // array of sales_return_ids to approve
     });
 
     return res.data.data; // returns the updated invoices list
@@ -183,9 +172,9 @@ export const approveFarmInvoicesReturn = async (sales_return_ids: number[]) => {
 // 🔹 Get Items for Discount (Operation 1)
 export const getItemsfordiscount = async (branch_id: number) => {
   const module_id = getModuleId();
- 
+
   try {
-    const res = await axios.post(Items_API_URL, { 
+    const res = await axios.post(Items_API_URL, {
       operation: 1,
       module_id,
       branch_id,

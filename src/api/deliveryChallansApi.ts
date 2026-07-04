@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/delivery-challans";
+const API_URL = "http://84.16.235.111:2161/api/delivery-challans";
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -8,7 +8,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -29,15 +29,21 @@ export const getDeliveryChallans = async () => {
 };
 // 🔹 Insert DC (with JSON items)
 export const createDC = async (
-    so_id:number,
+  so_id: number,
   customer_id: number,
   dc_date: Date,
-  
+
   warehouse_id: number,
   status: string,
   remarks: string,
   created_by: number,
-  items: { item_id: number; quantity: number; unit_price: number; discount: number; tax: number }[]
+  items: {
+    item_id: number;
+    quantity: number;
+    unit_price: number;
+    discount: number;
+    tax: number;
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -53,7 +59,7 @@ export const createDC = async (
     });
 
     // Backend expected: { success: true, so_id: 123, message: "SO created successfully" }
-    return res.data.data ;
+    return res.data.data;
   } catch (error) {
     handleApiError(error);
   }

@@ -2,11 +2,31 @@ import React, { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 
 import { addFlock, deleteFlock, getFlock, updateFlock } from "@/api/flockApi";
-import { Plus, Search, Edit, Trash2, ChevronsUpDown, Check, Zap, X, Ban, Users, Filter, Loader2 } from "lucide-react";
+import {
+  Plus,
+  Search,
+  Edit,
+  Trash2,
+  ChevronsUpDown,
+  Check,
+  Zap,
+  X,
+  Ban,
+  Users,
+  Filter,
+  Loader2,
+} from "lucide-react";
 
 import { getRegions } from "@/api/regionApi";
 import {
@@ -27,7 +47,7 @@ import { getCompanies } from "@/api/companyApi";
 import { getCity } from "@/api/cityApi";
 import { getAccounts } from "@/api/accountsApi";
 
-const FLOCK_STATUS_API_URL = "http://84.16.235.111:2149/api/flock-status";
+const FLOCK_STATUS_API_URL = "http://84.16.235.111:2161/api/flock-status";
 
 interface Partner {
   partner_account_id: number;
@@ -90,17 +110,23 @@ const Flock: React.FC = () => {
 
   // Status update functions with loading states
   const handleApproveFlockStatus = async () => {
-    const flocksToApprove = selectedFlockIds.filter(id => {
-      const flock = flocks.find(f => f.flock_id === id);
-      return flock && flock.status !== 'APPROVED' && flock.status !== 'CLOSED';
+    const flocksToApprove = selectedFlockIds.filter((id) => {
+      const flock = flocks.find((f) => f.flock_id === id);
+      return flock && flock.status !== "APPROVED" && flock.status !== "CLOSED";
     });
 
     if (flocksToApprove.length === 0) {
-      alert("Please select at least one Flock that is not already approved or closed.");
+      alert(
+        "Please select at least one Flock that is not already approved or closed.",
+      );
       return;
     }
 
-    if (!confirm(`Are you sure you want to APPROVE ${flocksToApprove.length} selected Flock(s)?`)) {
+    if (
+      !confirm(
+        `Are you sure you want to APPROVE ${flocksToApprove.length} selected Flock(s)?`,
+      )
+    ) {
       return;
     }
 
@@ -113,9 +139,9 @@ const Flock: React.FC = () => {
         };
 
         const response = await fetch(FLOCK_STATUS_API_URL, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
         });
@@ -126,29 +152,40 @@ const Flock: React.FC = () => {
       }
 
       alert("Selected Flock(s) approved successfully!");
-      setSelectedFlockIds(prev => prev.filter(id => !flocksToApprove.includes(id)));
+      setSelectedFlockIds((prev) =>
+        prev.filter((id) => !flocksToApprove.includes(id)),
+      );
       loadFlocks();
-
     } catch (error) {
       console.error("Error updating Flock status to APPROVE", error);
-      alert("An error occurred while approving flocks. See console for details.");
+      alert(
+        "An error occurred while approving flocks. See console for details.",
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const handleUnapproveFlockStatus = async () => {
-    const flocksToUnapprove = selectedFlockIds.filter(id => {
-      const flock = flocks.find(f => f.flock_id === id);
-      return flock && (flock.status === 'APPROVED' || flock.status === 'CLOSED');
+    const flocksToUnapprove = selectedFlockIds.filter((id) => {
+      const flock = flocks.find((f) => f.flock_id === id);
+      return (
+        flock && (flock.status === "APPROVED" || flock.status === "CLOSED")
+      );
     });
 
     if (flocksToUnapprove.length === 0) {
-      alert("Please select at least one Flock that is currently approved or closed to unapprove it.");
+      alert(
+        "Please select at least one Flock that is currently approved or closed to unapprove it.",
+      );
       return;
     }
 
-    if (!confirm(`Are you sure you want to UNAPPROVE ${flocksToUnapprove.length} selected Flock(s)?`)) {
+    if (
+      !confirm(
+        `Are you sure you want to UNAPPROVE ${flocksToUnapprove.length} selected Flock(s)?`,
+      )
+    ) {
       return;
     }
 
@@ -161,9 +198,9 @@ const Flock: React.FC = () => {
         };
 
         const response = await fetch(FLOCK_STATUS_API_URL, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
         });
@@ -174,29 +211,38 @@ const Flock: React.FC = () => {
       }
 
       alert("Selected Flock(s) unapproved successfully!");
-      setSelectedFlockIds(prev => prev.filter(id => !flocksToUnapprove.includes(id)));
+      setSelectedFlockIds((prev) =>
+        prev.filter((id) => !flocksToUnapprove.includes(id)),
+      );
       loadFlocks();
-
     } catch (error) {
       console.error("Error updating Flock status to UNAPPROVE", error);
-      alert("An error occurred while unapproving flocks. See console for details.");
+      alert(
+        "An error occurred while unapproving flocks. See console for details.",
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const handleClosedFlockStatus = async () => {
-    const flocksToClose = selectedFlockIds.filter(id => {
-      const flock = flocks.find(f => f.flock_id === id);
-      return flock && flock.status === 'APPROVED';
+    const flocksToClose = selectedFlockIds.filter((id) => {
+      const flock = flocks.find((f) => f.flock_id === id);
+      return flock && flock.status === "APPROVED";
     });
 
     if (flocksToClose.length === 0) {
-      alert("Please select at least one Flock that is currently approved to close it.");
+      alert(
+        "Please select at least one Flock that is currently approved to close it.",
+      );
       return;
     }
 
-    if (!confirm(`Are you sure you want to CLOSE ${flocksToClose.length} selected Flock(s)? This action is usually irreversible.`)) {
+    if (
+      !confirm(
+        `Are you sure you want to CLOSE ${flocksToClose.length} selected Flock(s)? This action is usually irreversible.`,
+      )
+    ) {
       return;
     }
 
@@ -209,9 +255,9 @@ const Flock: React.FC = () => {
         };
 
         const response = await fetch(FLOCK_STATUS_API_URL, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify(payload),
         });
@@ -222,9 +268,10 @@ const Flock: React.FC = () => {
       }
 
       alert("Selected Flock(s) closed successfully!");
-      setSelectedFlockIds(prev => prev.filter(id => !flocksToClose.includes(id)));
+      setSelectedFlockIds((prev) =>
+        prev.filter((id) => !flocksToClose.includes(id)),
+      );
       loadFlocks();
-
     } catch (error) {
       console.error("Error updating Flock status to CLOSED", error);
       alert("An error occurred while closing flocks. See console for details.");
@@ -236,29 +283,33 @@ const Flock: React.FC = () => {
   // Checkbox Logic
   const handleCheckboxChange = (flock_id: number, isChecked: boolean) => {
     setSelectedFlockIds((prev) =>
-      isChecked
-        ? [...prev, flock_id]  
-        : prev.filter((id) => id !== flock_id)
+      isChecked ? [...prev, flock_id] : prev.filter((id) => id !== flock_id),
     );
   };
 
   // Button State Logic
   const isAnyFlockSelected = selectedFlockIds.length > 0;
-  
-  const isAnySelectedUnapproved = isAnyFlockSelected && selectedFlockIds.some(id => {
-    const flock = flocks.find(f => f.flock_id === id);
-    return flock && flock.status === 'CREATED';
-  });
-  
-  const isAnySelectedApproved = isAnyFlockSelected && selectedFlockIds.some(id => {
-    const flock = flocks.find(f => f.flock_id === id);
-    return flock && flock.status === 'APPROVED';
-  });
-  
-  const isAnySelectedClosed = isAnyFlockSelected && selectedFlockIds.some(id => {
-    const flock = flocks.find(f => f.flock_id === id);
-    return flock && flock.status === 'CLOSED';
-  });
+
+  const isAnySelectedUnapproved =
+    isAnyFlockSelected &&
+    selectedFlockIds.some((id) => {
+      const flock = flocks.find((f) => f.flock_id === id);
+      return flock && flock.status === "CREATED";
+    });
+
+  const isAnySelectedApproved =
+    isAnyFlockSelected &&
+    selectedFlockIds.some((id) => {
+      const flock = flocks.find((f) => f.flock_id === id);
+      return flock && flock.status === "APPROVED";
+    });
+
+  const isAnySelectedClosed =
+    isAnyFlockSelected &&
+    selectedFlockIds.some((id) => {
+      const flock = flocks.find((f) => f.flock_id === id);
+      return flock && flock.status === "CLOSED";
+    });
 
   const handleAddFlock = () => {
     setEditingFlock(null);
@@ -284,7 +335,11 @@ const Flock: React.FC = () => {
     }
   };
 
-  const handleSaveFlock = async (flockData: Omit<Flock, "flock_id" | "status"> & { flock_details?: Partner[] }) => {
+  const handleSaveFlock = async (
+    flockData: Omit<Flock, "flock_id" | "status"> & {
+      flock_details?: Partner[];
+    },
+  ) => {
     try {
       const branchId = Number(flockData.branch_id);
       const companyId = Number(flockData.company_id);
@@ -304,7 +359,7 @@ const Flock: React.FC = () => {
           companyId,
           flockData.city_id,
           flockData.region_id,
-          flockData.flock_details || []
+          flockData.flock_details || [],
         );
       } else {
         await addFlock(
@@ -314,7 +369,7 @@ const Flock: React.FC = () => {
           companyId,
           flockData.city_id,
           flockData.region_id,
-          flockData.flock_details || []
+          flockData.flock_details || [],
         );
       }
 
@@ -327,8 +382,11 @@ const Flock: React.FC = () => {
 
   // Filter flocks based on search term and status filter
   const filteredFlocks = flocks.filter((flock) => {
-    const matchesSearch = flock.flock_name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "ALL" || flock.status === statusFilter;
+    const matchesSearch = flock.flock_name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+    const matchesStatus =
+      statusFilter === "ALL" || flock.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
@@ -351,7 +409,9 @@ const Flock: React.FC = () => {
                   ) : (
                     <Zap className="h-4 w-4 mr-2" />
                   )}
-                  {loading ? "Approving..." : `Approve Selected (${selectedFlockIds.length})`}
+                  {loading
+                    ? "Approving..."
+                    : `Approve Selected (${selectedFlockIds.length})`}
                 </Button>
               )}
 
@@ -367,7 +427,9 @@ const Flock: React.FC = () => {
                   ) : (
                     <X className="h-4 w-4 mr-2" />
                   )}
-                  {loading ? "Unapproving..." : `Unapprove Selected (${selectedFlockIds.length})`}
+                  {loading
+                    ? "Unapproving..."
+                    : `Unapprove Selected (${selectedFlockIds.length})`}
                 </Button>
               )}
 
@@ -383,13 +445,15 @@ const Flock: React.FC = () => {
                   ) : (
                     <Ban className="h-4 w-4 mr-2" />
                   )}
-                  {loading ? "Closing..." : `Closed (${selectedFlockIds.length})`}
+                  {loading
+                    ? "Closing..."
+                    : `Closed (${selectedFlockIds.length})`}
                 </Button>
               )}
 
               {/* Add Flock Button */}
-              <Button 
-                className="bg-gradient-to-r from-blue-500 to-blue-600" 
+              <Button
+                className="bg-gradient-to-r from-blue-500 to-blue-600"
                 onClick={handleAddFlock}
                 disabled={loading}
               >
@@ -402,7 +466,7 @@ const Flock: React.FC = () => {
               </Button>
             </div>
           </div>
-          
+
           {/* Search and Filter Section */}
           <div className="flex gap-4 mt-3">
             <div className="relative flex-1">
@@ -415,12 +479,16 @@ const Flock: React.FC = () => {
                 disabled={loading}
               />
             </div>
-            
+
             {/* Status Filter Dropdown */}
             <div className="w-48">
               <Popover>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="w-full justify-between" disabled={loading}>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-between"
+                    disabled={loading}
+                  >
                     <Filter className="h-4 w-4 mr-2" />
                     {statusFilter === "ALL" ? "All Status" : statusFilter}
                     <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
@@ -431,46 +499,46 @@ const Flock: React.FC = () => {
                     <CommandInput placeholder="Search status..." />
                     <CommandEmpty>No status found.</CommandEmpty>
                     <CommandGroup>
-                      <CommandItem
-                        onSelect={() => setStatusFilter("ALL")}
-                      >
+                      <CommandItem onSelect={() => setStatusFilter("ALL")}>
                         <Check
                           className={cn(
                             "mr-2 h-4 w-4",
-                            statusFilter === "ALL" ? "opacity-100" : "opacity-0"
+                            statusFilter === "ALL"
+                              ? "opacity-100"
+                              : "opacity-0",
                           )}
                         />
                         All Status
                       </CommandItem>
-                      <CommandItem
-                        onSelect={() => setStatusFilter("CREATED")}
-                      >
+                      <CommandItem onSelect={() => setStatusFilter("CREATED")}>
                         <Check
                           className={cn(
                             "mr-2 h-4 w-4",
-                            statusFilter === "CREATED" ? "opacity-100" : "opacity-0"
+                            statusFilter === "CREATED"
+                              ? "opacity-100"
+                              : "opacity-0",
                           )}
                         />
                         CREATED
                       </CommandItem>
-                      <CommandItem
-                        onSelect={() => setStatusFilter("APPROVED")}
-                      >
+                      <CommandItem onSelect={() => setStatusFilter("APPROVED")}>
                         <Check
                           className={cn(
                             "mr-2 h-4 w-4",
-                            statusFilter === "APPROVED" ? "opacity-100" : "opacity-0"
+                            statusFilter === "APPROVED"
+                              ? "opacity-100"
+                              : "opacity-0",
                           )}
                         />
                         APPROVED
                       </CommandItem>
-                      <CommandItem
-                        onSelect={() => setStatusFilter("CLOSED")}
-                      >
+                      <CommandItem onSelect={() => setStatusFilter("CLOSED")}>
                         <Check
                           className={cn(
                             "mr-2 h-4 w-4",
-                            statusFilter === "CLOSED" ? "opacity-100" : "opacity-0"
+                            statusFilter === "CLOSED"
+                              ? "opacity-100"
+                              : "opacity-0",
                           )}
                         />
                         CLOSED
@@ -482,7 +550,7 @@ const Flock: React.FC = () => {
             </div>
           </div>
         </CardHeader>
-        
+
         <CardContent>
           <div className="overflow-x-auto">
             {loading ? (
@@ -510,28 +578,36 @@ const Flock: React.FC = () => {
                       <TableCell>
                         <Checkbox
                           checked={selectedFlockIds.includes(flock.flock_id)}
-                          onCheckedChange={(checked) => handleCheckboxChange(flock.flock_id, !!checked)}
+                          onCheckedChange={(checked) =>
+                            handleCheckboxChange(flock.flock_id, !!checked)
+                          }
                           disabled={loading}
                         />
                       </TableCell>
-                      <TableCell className="font-medium">{flock.flock_name}</TableCell>
+                      <TableCell className="font-medium">
+                        {flock.flock_name}
+                      </TableCell>
                       <TableCell>{flock.branch_name || "-"}</TableCell>
                       <TableCell>{flock.city_name || "-"}</TableCell>
                       <TableCell>{flock.region_name || "-"}</TableCell>
                       <TableCell>{flock.partners}</TableCell>
                       <TableCell>
-                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                          flock.status === 'APPROVED' ? 'bg-green-100 text-green-800' :
-                          flock.status === 'CLOSED' ? 'bg-red-100 text-red-800' :
-                          'bg-yellow-100 text-yellow-800'
-                        }`}>
+                        <span
+                          className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                            flock.status === "APPROVED"
+                              ? "bg-green-100 text-green-800"
+                              : flock.status === "CLOSED"
+                                ? "bg-red-100 text-red-800"
+                                : "bg-yellow-100 text-yellow-800"
+                          }`}
+                        >
                           {flock.status || "CREATED"}
                         </span>
                       </TableCell>
-                          
+
                       <TableCell>
                         <div className="flex gap-2">
-                          {flock.status === 'CREATED' && (
+                          {flock.status === "CREATED" && (
                             <>
                               <Button
                                 variant="outline"
@@ -544,7 +620,9 @@ const Flock: React.FC = () => {
                               <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => handleDeleteFlock(flock.flock_id)}
+                                onClick={() =>
+                                  handleDeleteFlock(flock.flock_id)
+                                }
                                 disabled={loading}
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -561,7 +639,7 @@ const Flock: React.FC = () => {
           </div>
         </CardContent>
       </Card>
-      
+
       {showForm && (
         <FlockForm
           flock={editingFlock}
@@ -580,7 +658,9 @@ const Flock: React.FC = () => {
 const FlockForm: React.FC<{
   flock: Flock | null;
   onClose: () => void;
-  onSave: (data: Omit<Flock, "flock_id" | "status"> & { flock_details?: Partner[] }) => void;
+  onSave: (
+    data: Omit<Flock, "flock_id" | "status"> & { flock_details?: Partner[] },
+  ) => void;
 }> = ({ flock, onClose, onSave }) => {
   const [flock_name, setFlockName] = useState("");
   const [partners, setPartners] = useState<number | undefined>(undefined);
@@ -616,17 +696,22 @@ const FlockForm: React.FC<{
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [branchesData, companiesData, regionsData, citiesData, accountsData] =
-          await Promise.all([
-            getBranches(),
-            getCompanies(),
-            getRegions(),
-            getCity(),
-            getAccounts(), // Fetch accounts
-          ]);
+        const [
+          branchesData,
+          companiesData,
+          regionsData,
+          citiesData,
+          accountsData,
+        ] = await Promise.all([
+          getBranches(),
+          getCompanies(),
+          getRegions(),
+          getCity(),
+          getAccounts(), // Fetch accounts
+        ]);
 
-        const approvedBranches = branchesData.filter((branch: any) => 
-          branch.status === 'APPROVED'
+        const approvedBranches = branchesData.filter(
+          (branch: any) => branch.status === "APPROVED",
         );
 
         setBranches(approvedBranches);
@@ -653,7 +738,9 @@ const FlockForm: React.FC<{
             setFlockDetails(flock.flock_details);
             setShowPartners(true);
             // Initialize partner account dropdown states
-            setPartnerAccountOpen(new Array(flock.flock_details.length).fill(false));
+            setPartnerAccountOpen(
+              new Array(flock.flock_details.length).fill(false),
+            );
           }
         } else {
           setFlockName("");
@@ -680,29 +767,36 @@ const FlockForm: React.FC<{
 
   // Add new partner fields
   const handleAddPartner = () => {
-    setFlockDetails([...flockDetails, {
-      partner_account_id: 0,
-      partner_name: "",
-      partnership_percentage: 0
-    }]);
+    setFlockDetails([
+      ...flockDetails,
+      {
+        partner_account_id: 0,
+        partner_name: "",
+        partnership_percentage: 0,
+      },
+    ]);
   };
 
   // Update partner field
-  const handlePartnerChange = (index: number, field: keyof Partner, value: string | number) => {
+  const handlePartnerChange = (
+    index: number,
+    field: keyof Partner,
+    value: string | number,
+  ) => {
     const updatedPartners = [...flockDetails];
     updatedPartners[index] = {
       ...updatedPartners[index],
-      [field]: value
+      [field]: value,
     };
-    
+
     // If partner_account_id is changed and we have accounts data, auto-fill partner_name
-    if (field === 'partner_account_id' && value !== 0) {
-      const selectedAccount = accounts.find(acc => acc.account_id === value);
+    if (field === "partner_account_id" && value !== 0) {
+      const selectedAccount = accounts.find((acc) => acc.account_id === value);
       if (selectedAccount) {
         updatedPartners[index].partner_name = selectedAccount.account_name;
       }
     }
-    
+
     setFlockDetails(updatedPartners);
   };
 
@@ -710,7 +804,7 @@ const FlockForm: React.FC<{
   const handleRemovePartner = (index: number) => {
     const updatedPartners = flockDetails.filter((_, i) => i !== index);
     setFlockDetails(updatedPartners);
-    
+
     // Update dropdown states
     const updatedOpenStates = [...partnerAccountOpen];
     updatedOpenStates.splice(index, 1);
@@ -726,15 +820,29 @@ const FlockForm: React.FC<{
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Basic validation
-    if (!flock_name || !branch_id || !company_id || !region_id || !city_id || partners === undefined) {
+    if (
+      !flock_name ||
+      !branch_id ||
+      !company_id ||
+      !region_id ||
+      !city_id ||
+      partners === undefined
+    ) {
       alert("Please fill all required fields.");
       return;
     }
 
-    if (company_id === 0 || branch_id === 0 || region_id === 0 || city_id === 0) {
-      alert("Please select valid options for Company, Branch, Region, and City.");
+    if (
+      company_id === 0 ||
+      branch_id === 0 ||
+      region_id === 0 ||
+      city_id === 0
+    ) {
+      alert(
+        "Please select valid options for Company, Branch, Region, and City.",
+      );
       return;
     }
 
@@ -742,8 +850,14 @@ const FlockForm: React.FC<{
     if (showPartners && flockDetails.length > 0) {
       // Validate individual partners
       for (const partner of flockDetails) {
-        if (!partner.partner_name || partner.partnership_percentage <= 0 || partner.partner_account_id === 0) {
-          alert("Please fill all partner fields with valid values and select an account.");
+        if (
+          !partner.partner_name ||
+          partner.partnership_percentage <= 0 ||
+          partner.partner_account_id === 0
+        ) {
+          alert(
+            "Please fill all partner fields with valid values and select an account.",
+          );
           return;
         }
       }
@@ -755,14 +869,22 @@ const FlockForm: React.FC<{
         flock_name,
         partners: partners,
         company_id,
-        company_name: companies.find((c: any) => c.company_id === company_id)?.company_name || "",
+        company_name:
+          companies.find((c: any) => c.company_id === company_id)
+            ?.company_name || "",
         branch_id,
-        branch_name: branches.find((br: any) => br.branch_id === branch_id)?.branch_name || "",
+        branch_name:
+          branches.find((br: any) => br.branch_id === branch_id)?.branch_name ||
+          "",
         region_id,
-        region_name: regions.find((r: any) => r.region_id === region_id)?.region_name || "",
+        region_name:
+          regions.find((r: any) => r.region_id === region_id)?.region_name ||
+          "",
         city_id,
-        city_name: cities.find((c: any) => c.city_id === city_id)?.city_name || "",
-        flock_details: showPartners && flockDetails.length > 0 ? flockDetails : undefined
+        city_name:
+          cities.find((c: any) => c.city_id === city_id)?.city_name || "",
+        flock_details:
+          showPartners && flockDetails.length > 0 ? flockDetails : undefined,
       });
     } catch (error) {
       console.error("Error in form submission:", error);
@@ -787,7 +909,9 @@ const FlockForm: React.FC<{
                 value={company_id}
                 onChange={(e) => setCompanyId(Number(e.target.value))}
                 className="w-full border p-2 rounded mt-1"
-                disabled={companies.length === 1 && company_id !== 0 || saving}
+                disabled={
+                  (companies.length === 1 && company_id !== 0) || saving
+                }
               >
                 {(companies.length > 1 || company_id === 0) && (
                   <option value={0}>Select Company</option>
@@ -805,16 +929,25 @@ const FlockForm: React.FC<{
               <span className="text-sm font-medium text-gray-700">Farm</span>
               <Popover open={branchOpen} onOpenChange={setBranchOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-full justify-between" disabled={saving}>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    className="w-full justify-between"
+                    disabled={saving}
+                  >
                     {branch_id
-                      ? branches.find((br: any) => br.branch_id === branch_id)?.branch_name
+                      ? branches.find((br: any) => br.branch_id === branch_id)
+                          ?.branch_name
                       : "Select Farm"}
                     <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="max-h-[300px] overflow-auto w-full">
                   <Command>
-                    <CommandInput placeholder="Search branches..." className="text-black" />
+                    <CommandInput
+                      placeholder="Search branches..."
+                      className="text-black"
+                    />
                     <CommandEmpty>No Farm found.</CommandEmpty>
                     <CommandGroup>
                       <CommandItem
@@ -823,7 +956,12 @@ const FlockForm: React.FC<{
                           setBranchOpen(false);
                         }}
                       >
-                        <Check className={cn("mr-2 h-4 w-4", branch_id === 0 ? "opacity-100" : "opacity-0")} />
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            branch_id === 0 ? "opacity-100" : "opacity-0",
+                          )}
+                        />
                         Select Farm
                       </CommandItem>
                       {branches.map((br: any) => (
@@ -835,7 +973,12 @@ const FlockForm: React.FC<{
                           }}
                         >
                           <Check
-                            className={cn("mr-2 h-4 w-4", branch_id === br.branch_id ? "opacity-100" : "opacity-0")}
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              branch_id === br.branch_id
+                                ? "opacity-100"
+                                : "opacity-0",
+                            )}
                           />
                           {br.branch_name}
                         </CommandItem>
@@ -850,7 +993,9 @@ const FlockForm: React.FC<{
           {/* Flock Name and Partners in one line */}
           <div className="flex gap-4 mb-4">
             <div className="flex-1">
-              <span className="text-sm font-medium text-gray-700">Flock Name</span>
+              <span className="text-sm font-medium text-gray-700">
+                Flock Name
+              </span>
               <Input
                 value={flock_name}
                 onChange={(e) => setFlockName(e.target.value)}
@@ -862,7 +1007,9 @@ const FlockForm: React.FC<{
             </div>
 
             <div className="flex-1">
-              <span className="text-sm font-medium text-gray-700">Number of Partners</span>
+              <span className="text-sm font-medium text-gray-700">
+                Number of Partners
+              </span>
               <Input
                 type="number"
                 value={partners === undefined ? "" : partners}
@@ -890,7 +1037,8 @@ const FlockForm: React.FC<{
             </Button>
             {showPartners && (
               <p className="text-sm text-gray-600 mt-2">
-                Add partner details below. Partnership percentage can be any value.
+                Add partner details below. Partnership percentage can be any
+                value.
               </p>
             )}
           </div>
@@ -900,19 +1048,29 @@ const FlockForm: React.FC<{
             <div className="mb-4 p-4 border rounded-lg bg-gray-50">
               <div className="flex justify-between items-center mb-3">
                 <h3 className="text-md font-medium">Partners</h3>
-                <Button type="button" onClick={handleAddPartner} size="sm" disabled={saving}>
+                <Button
+                  type="button"
+                  onClick={handleAddPartner}
+                  size="sm"
+                  disabled={saving}
+                >
                   <Plus className="h-4 w-4 mr-1" />
                   Add Partner
                 </Button>
               </div>
 
               {flockDetails.map((partner, index) => (
-                <div key={index} className="grid grid-cols-12 gap-3 mb-3 p-3 border rounded bg-white items-end">
+                <div
+                  key={index}
+                  className="grid grid-cols-12 gap-3 mb-3 p-3 border rounded bg-white items-end"
+                >
                   {/* Partner Account Dropdown */}
                   <div className="col-span-5">
-                    <span className="text-sm font-medium text-gray-700">Partner Account</span>
-                    <Popover 
-                      open={partnerAccountOpen[index]} 
+                    <span className="text-sm font-medium text-gray-700">
+                      Partner Account
+                    </span>
+                    <Popover
+                      open={partnerAccountOpen[index]}
                       onOpenChange={(open) => {
                         const updatedOpenStates = [...partnerAccountOpen];
                         updatedOpenStates[index] = open;
@@ -920,9 +1078,17 @@ const FlockForm: React.FC<{
                       }}
                     >
                       <PopoverTrigger asChild>
-                        <Button variant="outline" role="combobox" className="w-full justify-between mt-1" disabled={saving}>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className="w-full justify-between mt-1"
+                          disabled={saving}
+                        >
                           {partner.partner_account_id
-                            ? accounts.find((acc) => acc.account_id === partner.partner_account_id)?.account_name
+                            ? accounts.find(
+                                (acc) =>
+                                  acc.account_id === partner.partner_account_id,
+                              )?.account_name
                             : "Select Account"}
                           <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                         </Button>
@@ -936,8 +1102,14 @@ const FlockForm: React.FC<{
                               <CommandItem
                                 key={account.account_id}
                                 onSelect={() => {
-                                  handlePartnerChange(index, 'partner_account_id', account.account_id);
-                                  const updatedOpenStates = [...partnerAccountOpen];
+                                  handlePartnerChange(
+                                    index,
+                                    "partner_account_id",
+                                    account.account_id,
+                                  );
+                                  const updatedOpenStates = [
+                                    ...partnerAccountOpen,
+                                  ];
                                   updatedOpenStates[index] = false;
                                   setPartnerAccountOpen(updatedOpenStates);
                                 }}
@@ -945,7 +1117,10 @@ const FlockForm: React.FC<{
                                 <Check
                                   className={cn(
                                     "mr-2 h-4 w-4",
-                                    partner.partner_account_id === account.account_id ? "opacity-100" : "opacity-0"
+                                    partner.partner_account_id ===
+                                      account.account_id
+                                      ? "opacity-100"
+                                      : "opacity-0",
                                   )}
                                 />
                                 {account.account_name} ({account.account_code})
@@ -959,10 +1134,18 @@ const FlockForm: React.FC<{
 
                   {/* Partner Name */}
                   <div className="col-span-3">
-                    <span className="text-sm font-medium text-gray-700">Partner Name</span>
+                    <span className="text-sm font-medium text-gray-700">
+                      Partner Name
+                    </span>
                     <Input
                       value={partner.partner_name}
-                      onChange={(e) => handlePartnerChange(index, 'partner_name', e.target.value)}
+                      onChange={(e) =>
+                        handlePartnerChange(
+                          index,
+                          "partner_name",
+                          e.target.value,
+                        )
+                      }
                       placeholder="Partner Name"
                       className="mt-1"
                       required
@@ -972,11 +1155,19 @@ const FlockForm: React.FC<{
 
                   {/* Partnership Percentage */}
                   <div className="col-span-3">
-                    <span className="text-sm font-medium text-gray-700">Partnership %</span>
+                    <span className="text-sm font-medium text-gray-700">
+                      Partnership %
+                    </span>
                     <Input
                       type="number"
                       value={partner.partnership_percentage || ""}
-                      onChange={(e) => handlePartnerChange(index, 'partnership_percentage', Number(e.target.value))}
+                      onChange={(e) =>
+                        handlePartnerChange(
+                          index,
+                          "partnership_percentage",
+                          Number(e.target.value),
+                        )
+                      }
                       placeholder="Percentage"
                       className="mt-1"
                       min="0"
@@ -1017,16 +1208,25 @@ const FlockForm: React.FC<{
               <span className="text-sm font-medium text-gray-700">Region</span>
               <Popover open={regionOpen} onOpenChange={setRegionOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-full justify-between" disabled={saving}>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    className="w-full justify-between"
+                    disabled={saving}
+                  >
                     {region_id
-                      ? regions.find((r: any) => r.region_id === region_id)?.region_name
+                      ? regions.find((r: any) => r.region_id === region_id)
+                          ?.region_name
                       : "Select Region"}
                     <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="max-h-[300px] overflow-auto w-full">
                   <Command>
-                    <CommandInput placeholder="Search region..." className="text-black" />
+                    <CommandInput
+                      placeholder="Search region..."
+                      className="text-black"
+                    />
                     <CommandEmpty>No region found.</CommandEmpty>
                     <CommandGroup>
                       <CommandItem
@@ -1035,7 +1235,12 @@ const FlockForm: React.FC<{
                           setRegionOpen(false);
                         }}
                       >
-                        <Check className={cn("mr-2 h-4 w-4", region_id === 0 ? "opacity-100" : "opacity-0")} />
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            region_id === 0 ? "opacity-100" : "opacity-0",
+                          )}
+                        />
                         Select Region
                       </CommandItem>
                       {regions.map((r: any) => (
@@ -1047,7 +1252,12 @@ const FlockForm: React.FC<{
                           }}
                         >
                           <Check
-                            className={cn("mr-2 h-4 w-4", region_id === r.region_id ? "opacity-100" : "opacity-0")}
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              region_id === r.region_id
+                                ? "opacity-100"
+                                : "opacity-0",
+                            )}
                           />
                           {r.region_name}
                         </CommandItem>
@@ -1063,16 +1273,25 @@ const FlockForm: React.FC<{
               <span className="text-sm font-medium text-gray-700">City</span>
               <Popover open={cityOpen} onOpenChange={setCityOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-full justify-between" disabled={saving}>
+                  <Button
+                    variant="outline"
+                    role="combobox"
+                    className="w-full justify-between"
+                    disabled={saving}
+                  >
                     {city_id
-                      ? cities.find((c: any) => c.city_id === city_id)?.city_name
+                      ? cities.find((c: any) => c.city_id === city_id)
+                          ?.city_name
                       : "Select City"}
                     <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="max-h-[300px] overflow-auto w-full">
                   <Command>
-                    <CommandInput placeholder="Search cities..." className="text-black" />
+                    <CommandInput
+                      placeholder="Search cities..."
+                      className="text-black"
+                    />
                     <CommandEmpty>No city found.</CommandEmpty>
                     <CommandGroup>
                       <CommandItem
@@ -1081,7 +1300,12 @@ const FlockForm: React.FC<{
                           setCityOpen(false);
                         }}
                       >
-                        <Check className={cn("mr-2 h-4 w-4", city_id === 0 ? "opacity-100" : "opacity-0")} />
+                        <Check
+                          className={cn(
+                            "mr-2 h-4 w-4",
+                            city_id === 0 ? "opacity-100" : "opacity-0",
+                          )}
+                        />
                         Select City
                       </CommandItem>
                       {cities.map((c: any) => (
@@ -1093,7 +1317,12 @@ const FlockForm: React.FC<{
                           }}
                         >
                           <Check
-                            className={cn("mr-2 h-4 w-4", city_id === c.city_id ? "opacity-100" : "opacity-0")}
+                            className={cn(
+                              "mr-2 h-4 w-4",
+                              city_id === c.city_id
+                                ? "opacity-100"
+                                : "opacity-0",
+                            )}
                           />
                           {c.city_name}
                         </CommandItem>
@@ -1107,10 +1336,19 @@ const FlockForm: React.FC<{
 
           {/* Buttons */}
           <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={saving}
+            >
               Cancel
             </Button>
-            <Button type="submit" className="bg-gradient-to-r from-blue-500 to-blue-600" disabled={saving}>
+            <Button
+              type="submit"
+              className="bg-gradient-to-r from-blue-500 to-blue-600"
+              disabled={saving}
+            >
               {saving ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />

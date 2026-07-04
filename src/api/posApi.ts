@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/pos";
+const API_URL = "http://84.16.235.111:2161/api/pos";
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -8,7 +8,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -22,7 +22,7 @@ const handleApiError = (error: any) => {
 export const getPOS = async () => {
   try {
     const res = await axios.post(API_URL, { operation: 1 });
-    return res.data.data ;
+    return res.data.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -35,12 +35,12 @@ export const createPOS = async (
   total_tax: number,
   total_amount: number,
   created_by: number,
-  items: { item_id: number; qty: number; unit_price: number, tax: number }[]
+  items: { item_id: number; qty: number; unit_price: number; tax: number }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 2, // Assuming operation 2 is for insertion
-        payment_method,
+      payment_method,
       total_discount,
       total_tax,
       total_amount,
@@ -49,11 +49,8 @@ export const createPOS = async (
     });
 
     // Backend expected: { success: true, po_id: 123, message: "PO created successfully" }
-    return res.data.data ;
+    return res.data.data;
   } catch (error) {
     handleApiError(error);
   }
 };
-
-
-

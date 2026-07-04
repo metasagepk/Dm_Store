@@ -1,7 +1,7 @@
 // src/api/branchApi.ts
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/vouchers";
+const API_URL = "http://84.16.235.111:2161/api/vouchers";
 
 const handleApiError = (error: any) => {
   if (axios.isAxiosError(error)) {
@@ -9,7 +9,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     }
     // No response received (server down, network issue)
@@ -35,15 +35,12 @@ export const getVouchers = async () => {
 };
 
 // Add new Voucher
-export const addVoucher = async (
-  voucher_name: string,
-  description: string
-) => {
+export const addVoucher = async (voucher_name: string, description: string) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 2,
       voucher_name,
-      description
+      description,
     });
     return res.data;
   } catch (error) {
@@ -55,14 +52,14 @@ export const addVoucher = async (
 export const updateVoucher = async (
   voucher_id: number,
   voucher_name: string,
-  description: string
+  description: string,
 ) => {
   try {
     const res = await axios.post(API_URL, {
       operation: 3,
       voucher_id,
       voucher_name,
-      description
+      description,
     });
     return res.data;
   } catch (error) {
@@ -78,4 +75,3 @@ export const getVoucherByID = async (voucher_id: number) => {
     handleApiError(error);
   }
 };
-

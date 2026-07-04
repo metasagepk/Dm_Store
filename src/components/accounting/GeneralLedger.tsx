@@ -62,8 +62,9 @@ const GeneralLedger: React.FC = () => {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [companyData, setCompanyData] = useState<Company | null>(null);
   const [account_id, setAccountId] = useState<number>(0);
-  const [start_date, setStartDate] = useState('');
-  const [end_date, setEndDate] = useState('');
+  const today = new Date().toISOString().split('T')[0];
+  const [start_date, setStartDate] = useState<string>(today);
+  const [end_date, setEndDate] = useState<string>(today);
   const [loading, setLoading] = useState(false);
 
   // Format date to DD-MMM-YYYY

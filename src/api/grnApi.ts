@@ -1,8 +1,8 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/grn";
-const PO_API_URL = "http://84.16.235.111:2149/api/getPOdetail"; // adjust backend URL
-const grn_detail_API_URL = "http://84.16.235.111:2149/api/getGRNdetail"; // adjust backend URL
+const API_URL = "http://84.16.235.111:2161/api/grn";
+const PO_API_URL = "http://84.16.235.111:2161/api/getPOdetail"; // adjust backend URL
+const grn_detail_API_URL = "http://84.16.235.111:2161/api/getGRNdetail"; // adjust backend URL
 
 // 🔹 Centralized error handler
 const handleApiError = (error: any) => {
@@ -10,7 +10,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message || `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -26,7 +26,13 @@ export const createGRN = async (
   vendor_id: number,
   created_by: number,
   remarks: string,
-  items: { item_id: number; ordered_qty: number; received_qty: number; rejected_qty: number; unit_price: number }[]
+  items: {
+    item_id: number;
+    ordered_qty: number;
+    received_qty: number;
+    rejected_qty: number;
+    unit_price: number;
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -39,7 +45,7 @@ export const createGRN = async (
     });
 
     // Backend expected: { success: true, po_id: 123, message: "PO created successfully" }
-    return res.data.data ;
+    return res.data.data;
   } catch (error) {
     handleApiError(error);
   }
@@ -49,7 +55,7 @@ export const createGRN = async (
 export const getGRNs = async () => {
   try {
     const res = await axios.post(API_URL, { operation: 1 });
-    return res.data.data ;
+    return res.data.data;
   } catch (error) {
     handleApiError(error);
   }

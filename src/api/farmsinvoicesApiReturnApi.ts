@@ -1,8 +1,8 @@
 import axios from "axios";
 
-const API_URL = "http://84.16.235.111:2149/api/so-return";
+const API_URL = "http://84.16.235.111:2161/api/so-return";
 
-const image_URL = "http://84.16.235.111:2149/api/company";
+const image_URL = "http://84.16.235.111:2161/api/company";
 
 import { getCurrentUserId } from "@/components/security/LoginPage";
 
@@ -21,8 +21,7 @@ const handleApiError = (error: any) => {
     if (error.response) {
       console.error("API error:", error.response.data);
       throw new Error(
-        error.response.data?.message ||
-          `API Error: ${error.response.status}`
+        error.response.data?.message || `API Error: ${error.response.status}`,
       );
     } else if (error.request) {
       console.error("No response from server:", error.request);
@@ -36,13 +35,16 @@ const handleApiError = (error: any) => {
 // --- API Service Functions ---
 
 // 🔹 Get All Sale Return Invoices (Operation 1) WITH DATE FILTERS
-export const getreturnFarmInvoices = async (startDate?: string, endDate?: string) => {
+export const getreturnFarmInvoices = async (
+  startDate?: string,
+  endDate?: string,
+) => {
   const module_id = getModuleId();
 
   try {
     const res = await axios.post(API_URL, {
       operation: 1,
-      module_id,  // Add end_date parameter
+      module_id, // Add end_date parameter
     });
     return res.data;
   } catch (error) {
@@ -73,7 +75,7 @@ export const createreturnFarmInvoice = async (
     discount: number;
     tax: number;
     uom: number;
-  }[]
+  }[],
 ) => {
   try {
     const res = await axios.post(API_URL, {
@@ -106,13 +108,13 @@ export const createreturnFarmInvoice = async (
 export const approveFarmInvoicesReturn = async (sales_return_ids: number[]) => {
   const module_id = getModuleId();
   const user_id = getCurrentUserId();
-  
+
   try {
     const res = await axios.post(API_URL, {
-      operation: 5,      
-      module_id,                           // current branch/module context
-      updated_by: user_id,                 // current user performing approval
-      sales_return_ids,                    // array of sales_return_ids to approve
+      operation: 5,
+      module_id, // current branch/module context
+      updated_by: user_id, // current user performing approval
+      sales_return_ids, // array of sales_return_ids to approve
     });
 
     return res.data.data; // returns the updated invoices list
@@ -121,12 +123,10 @@ export const approveFarmInvoicesReturn = async (sales_return_ids: number[]) => {
   }
 };
 
-
-
 export const getCompanyimg = async () => {
   try {
-    const res = await axios.post(image_URL, { 
-      operation: 1
+    const res = await axios.post(image_URL, {
+      operation: 1,
     });
     return res.data;
   } catch (error) {
